@@ -9,7 +9,7 @@ const syosetu = require('./syosetu.cjs');
 const linovelib = require('./linovelib.cjs');
 const { rankWorks, matchChapters } = require('./match.cjs');
 const { alignChapter } = require('./align.cjs');
-const { simplify } = require('./kanji.cjs');
+const { simplify } = require('../forms.cjs');
 
 const BUILTIN = ['syosetu', 'linovelib'];
 const settingsFile = root => path.join(root, 'data', 'config', 'novel-web.json');

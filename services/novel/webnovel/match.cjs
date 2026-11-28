@@ -6,7 +6,22 @@
    注意：syosetu 是网络连载版，linovelib 多是书籍版译文，书籍版会改写、合并、拆分章节，所以章节和段落都可能对不上，
    这时宁可标「未匹配」也不硬配。 */
 const { similarity } = require('../identity.cjs');
-const { key, han } = require('./kanji.cjs');
+const { simplify } = require('../forms.cjs');
+
+/* 片假名外来词章节名：两边常见的固定对应 */
+const WORDS = [
+  [/プロローグ/g, '序章'], [/エピローグ/g, '终章'], [/あとがき/g, '后记'], [/閑話/g, '闲话'], [/番外編?/g, '番外'],
+  [/第([0-9０-９]+)[話话]/g, '第$1话'], [/の/g, '的']
+];
+
+const fold = value => {
+  let out = String(value || '').normalize('NFKC');
+  for (const [pattern, replacement] of WORDS) out = out.replace(pattern, replacement);
+  return simplify(out);
+};
+/* 比较用的键：简体化、去空白和标点、小写 */
+const key = value => fold(value).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const han = value => new Set([...fold(value)].filter(char => /\p{Script=Han}/u.test(char)));
 
 const SPIN_OFF = /fanbook|番外|外传|外傳|短篇|短编|短編|画集|画册|漫画|漫畫|設定|设定|特典|官方|公式|アンソロジー|anthology|ss集/i;
 /* 副标题（～…～、―…―、括号）不算核心书名 */
@@ -111,4 +126,4 @@ function matchChapters(jaChapters, zhChapters) {
   return out;
 }
 
-module.exports = { workScore, rankWorks, matchChapters, textScore, coreTitle };
+module.exports = { fold, key, han, workScore, rankWorks, matchChapters, textScore, coreTitle };

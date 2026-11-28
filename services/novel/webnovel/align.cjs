@@ -5,7 +5,7 @@
    多加两样：汉字重合（日文折成简体后比较）和「是不是对白」，并给每一对算把握度。
    对不上就不配：把握度低的拆成「原文无对应汉化」和「汉化无对应原文」两行，不硬塞到一起。
    linovelib 截断处（gap）可以吞掉任意多段日文，这些段落标成「汉化缺失」。 */
-const { han } = require('./kanji.cjs');
+const { han } = require('./match.cjs');
 
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
 const size = value => Math.max(1, (String(value).match(CJK) || []).length + (String(value).match(/[A-Za-z0-9]/g) || []).length * 0.5);
