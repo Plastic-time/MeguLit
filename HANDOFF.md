@@ -43,7 +43,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| 魚魚棟 · Claude | 翻译上下文拉长（按 token 预算，默认约 40 句，滑杆显示花费）、每部游戏的「游戏档案」（角色、术语、按章梗概，剧本离线生成，翻译只带相关片段）、按档案自动写独立提示词（不覆盖手写） | — | feat/memory-excerpt、feat/hardware-advisor | 11-29 | #1455 #1458 已合并；等 CI：PR #1467 游戏档案（二）翻译只带相关片段；下一步 hardware-advisor（检测与推荐）、自动独立提示词、档案补全、本地模型窗口与 Sakura 格式 |
+| 魚魚棟 · Claude | 翻译上下文拉长（按 token 预算，默认约 40 句，滑杆显示花费）、每部游戏的「游戏档案」（角色、术语、按章梗概，剧本离线生成，翻译只带相关片段）、按档案自动写独立提示词（不覆盖手写）、本地模型推荐与窗口 | — | feat/hardware-advisor、feat/auto-prompt | 11-29 | #1455 #1458 #1467 已合并；等 CI：PR #1469 本地模型推荐（一）；审查中：自动独立提示词与 Alt+T 追加卡；之后：档案补全、llama-server 窗口、Sakura 格式、模型名下拉 |
 | 魚魚棟 · Claude | Ciel 上一句不刷走（1.4.26 群反馈，选项后触发）：引擎声明 page.textPages false，选项后场景重发不再整局堆叠；按 LunaHook 特征认出 Ciel | — | fix/ciel-adv-stacking | 11-29 | 等 CI（PR #1450） |
 | 魚魚棟 · Claude | 剧本说话人第二批：KiriKiri【】标签行、KiriKiri Z 说话人槽、Artemis name 和 vo 输出成 who（Artemis 还有 voices） | — | feat/script-who-batch2 | 11-29 | 等 CI（PR #1466） |
 | 魚魚棟 · Claude（服务器/官网/账号/CI） | api.megulit.com 撞 1027（免费 Workers 每天 10 万次用完）：测试不连线上、缩略图走 R2 公共域名 img.megulit.com、The Seed 少重连、额度用完提示「北京时间 8 点恢复」并停止重试 | — | fix/tests-offline、fix/relay-quota、fix/daily-thumbs、fix/seed-live-quiet | 11-29 | #1432 CI 全绿等合并（CI 查出的偷连已修：测试起的服务订阅 The Seed、排行榜、save_game 查 Seed）；#1431、#1433、#1434 等 #1432 合并后重跑；relay 北京时间 8 点后部署（0043、0044 迁移 + #1435，先问总指挥） |
