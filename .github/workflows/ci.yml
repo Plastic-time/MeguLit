@@ -1,10 +1,14 @@
 name: CI
 
 on:
+  # HANDOFF.md / HANDOFF-done.md are the claim board, pushed straight to main many times a day; no test reads them, and a
+  # full run for each push kept the Windows runners queued (main runs waited about 84 minutes). Tag pushes ignore paths.
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore: [HANDOFF.md, HANDOFF-done.md]
   pull_request:
+    paths-ignore: [HANDOFF.md, HANDOFF-done.md]
   workflow_dispatch:
     inputs:
       full_build:
@@ -16,9 +20,11 @@ permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same pull request supersedes its running checks. Pushes, tags and manual runs never cancel each other.
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: true
+  # A newer push to the same pull request supersedes its running checks. Pushes to main share one group without cancelling:
+  # the running check finishes, and of the pushes waiting behind it only the newest runs (it tests everything before it).
+  # Tags and manual runs never cancel each other.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   syntax:
