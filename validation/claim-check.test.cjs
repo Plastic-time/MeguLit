@@ -43,3 +43,41 @@ test('branch cells list several branches and skip placeholders', () => {
   assert.deepEqual(branchesIn('fix/revert-1436、fix/speaker-name-channel'), ['fix/revert-1436', 'fix/speaker-name-channel']);
   assert.deepEqual(branchesIn('（未开）'), []);
 });
+
+const { staleRow, doneLine, sweep, prRefs, tableLines } = require('../tools/claim-check.cjs');
+const pr = (number, state, headRefName, at = '2026-11-28T17:00:00Z') => [number, { number, state, headRefName, at }];
+const PRS = new Map([pr(1439, 'MERGED', 'fix/revert-1436'), pr(1442, 'OPEN', 'fix/speaker-name-channel'),
+  pr(1420, 'MERGED', 'fix/game-voice-replay'), pr(1330, 'CLOSED', 'fix/old'), pr(1436, 'MERGED', 'fix/name-hide')]);
+const row = (branch, state, what = '某事') => ['魚魚棟', what, '—', branch, '11-28', state];
+
+test('only the 状态 cell names the PRs of a row', () => {
+  assert.deepEqual(prRefs('等 CI（PR #1439 撤回、PR #1442 按引擎）'), [1439, 1442]);
+  assert.equal(staleRow(row('fix/game-voice-replay', '等合并（PR #1420）', '跟进 #1436'), PRS)[0].number, 1420);
+});
+
+test('a row stays live while any of its PRs or branches is open, or it says 在做', () => {
+  assert.equal(staleRow(row('fix/revert-1436、fix/speaker-name-channel', '等 CI（PR #1439）'), PRS), null);
+  assert.equal(staleRow(row('fix/x', '等 CI（PR #1439）；按引擎声明在做'), PRS), null);
+  assert.equal(staleRow(row('fix/x', '等 CI（PR #9999）'), PRS), null, 'unknown PR: cannot judge');
+  assert.equal(staleRow(row('（未开）', '暂停：等合并'), PRS), null, 'no PR and no branch');
+  assert.equal(staleRow(row('（未开）', '暂停：等 #1439 合并'), PRS), null, 'a paused row names the PR it waits for');
+});
+
+test('a row without #numbers is judged by the PRs of its branches', () => {
+  assert.equal(staleRow(row('fix/game-voice-replay', '等合并'), PRS)[0].number, 1420);
+  assert.equal(staleRow(row('fix/never-pushed', '等 CI'), PRS), null);
+});
+
+test('done line carries the merge day in Beijing time, and closed-only rows are marked 放弃', () => {
+  assert.equal(doneLine(row('b', 's', '点原声'), [PRS.get(1420)]), '- 11-29 · 魚魚棟 · 点原声 · — · #1420');
+  assert.match(doneLine(row('b', 's'), [PRS.get(1330)]), /#1330（放弃：PR 已关闭未合并）$/);
+});
+
+test('sweep drops the stale rows and puts their lines on top of the done list, keeping CRLF', () => {
+  const handoff = HANDOFF.replace(/\n/g, '\r\n');
+  const stale = tableLines(handoff, '进行中').slice(0, 1).map((r) => ({ line: r.line, done: '- 新' }));
+  const out = sweep(handoff, '# done\r\n\r\n- 旧\r\n', stale);
+  assert.equal(tableLines(out.handoff, '进行中').length, 1);
+  assert.ok(out.handoff.includes('\r\n') && !/[^\r]\n/.test(out.handoff));
+  assert.equal(out.done, '# done\r\n\r\n- 新\r\n- 旧\r\n');
+});
