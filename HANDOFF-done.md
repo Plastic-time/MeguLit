@@ -2,6 +2,7 @@
 
 从 HANDOFF.md 挪过来的，最新的在最上面。每行：日期 · 谁 · 做什么 · issue · PR。细节点 PR 看。开工前先在这里搜一下要做的事
 
+- 11-29 · 魚魚棟 · Claude（服务器/官网/账号/CI） · 偶发失败的测试：learning-responsive 计时、五十音、SoftPal 文件锁、YU-RIS update.ypf、首页换卡、传火碑 200ms · — · #1447、#1448、#1446、#1449
 - 11-29 · 魚魚棟 · Claude · 剧本说话人接进索引（第一批）：CatSystem2、SoftPal、CMVS 读取器输出 who，名字不再当成正文行 · — · #1445
 - 11-29 · 魚魚棟 · Claude · 知识入口整理：新增 docs/README.md 总目录、精简 AGENTS.md（细则挪进 docs/dev-rules.md、docs/architecture.md） · — · #1440、#1441
 - 11-28 · 魚魚棟 · Claude · 1.4.26 游戏库刷新要等特别久：刷新先出列表，VNDB 查询放后台并缓存（54 部假库：刷新 35 s → 1.6 s） · — · #1423
