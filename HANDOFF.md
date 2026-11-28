@@ -45,8 +45,8 @@
 |---|---|---|---|---|---|
 | 魚魚棟 · Claude | 翻译上下文拉长（按 token 预算，默认约 40 句，滑杆显示花费）、每部游戏的「游戏档案」（角色、术语、按章梗概，剧本离线生成，翻译只带相关片段）、按档案自动写独立提示词（不覆盖手写） | — | feat/long-context | 11-29 | 等 CI（PR #1455 长上下文，7 个 PR 中第 1 个；本地模型推荐 hardware-advisor 也归这条）|
 | 魚魚棟 · Claude | Ciel 上一句不刷走（1.4.26 群反馈，选项后触发）：引擎声明 page.textPages false，选项后场景重发不再整局堆叠；按 LunaHook 特征认出 Ciel | — | fix/ciel-adv-stacking | 11-29 | 等 CI（PR #1450） |
-| 魚魚棟 · Claude（服务器/官网/账号/CI） | api.megulit.com 撞 1027（免费 Workers 每天 10 万次用完）：测试不连线上、缩略图走 R2 公共域名 img.megulit.com、The Seed 少重连、额度用完提示「北京时间 8 点恢复」并停止重试 | — | fix/tests-offline、fix/relay-quota、fix/daily-thumbs、fix/seed-live-quiet | 11-29 | 等 CI（PR #1432 优先、#1431、#1433、#1434）；relay 北京时间 8 点后部署（0043、0044 迁移 + #1435） |
-| 魚魚棟 · Claude（服务器/官网/账号/CI） | 偶发失败的测试：learning-responsive 计时、五十音、SoftPal 文件锁、YU-RIS update.ypf、首页换卡、传火碑 200ms | — | fix/flaky-softpal-yuris、fix/flaky-kana-homecard、fix/flaky-learning-torch | 11-29 | 在做 |
+| 魚魚棟 · Claude（服务器/官网/账号/CI） | api.megulit.com 撞 1027（免费 Workers 每天 10 万次用完）：测试不连线上、缩略图走 R2 公共域名 img.megulit.com、The Seed 少重连、额度用完提示「北京时间 8 点恢复」并停止重试 | — | fix/tests-offline、fix/relay-quota、fix/daily-thumbs、fix/seed-live-quiet | 11-29 | #1432 CI 全绿等合并（CI 查出的偷连已修：测试起的服务订阅 The Seed、排行榜、save_game 查 Seed）；#1431、#1433、#1434 等 #1432 合并后重跑；relay 北京时间 8 点后部署（0043、0044 迁移 + #1435，先问总指挥） |
+| 魚魚棟 · Claude（服务器/官网/账号/CI） | 偶发失败的测试：learning-responsive 计时、五十音、SoftPal 文件锁、YU-RIS update.ypf、首页换卡、传火碑 200ms | — | fix/flaky-tests、fix/kana-yoon-ci、fix/flaky-library-refresh、fix/flaky-notice-cpu | 11-29 | 完成：#1447 五十音（已合）、#1448 游戏库刷新（已合）、#1446 六条（绿）、#1449 阅读器提示 + 后台预算（绿） |
 | 魚魚棟 · Claude | 隐藏原文时原文第二行露出（たいせつなきみのために、ぼくにできるいちばんのこと（只要你不再悲伤），Ciel 逐字 TextOutA，GDI 隐藏的单字 3 秒窗口过后没藏）：Ciel 引擎在 hook DLL 里开「按台词顺序续藏」 | — | fix/taisetsuna-second-line | 11-29 | 等 CI（PR #1443） |
 | 魚魚棟 · Claude | 隐藏原文时名字框的说话人名字也被藏（1.4.26 群反馈）：撤回 #1436 的通用字号规则；按引擎声明 hide.nameChannel（Ciel 首个：行首【】），没声明的引擎阅读层补画名牌 | — | fix/revert-1436、fix/speaker-name-channel | 11-29 | 等 CI（PR #1439 撤回、PR #1442 按引擎） |
 | 魚魚棟 · Claude | 点「原声」不发音：游戏删除或移动后仍标原声、点了读不到也不说原因；改为按能否读到标注，读不到时写明原因并改用合成朗读 | — | fix/game-voice-replay | 11-28 | 在做 |
