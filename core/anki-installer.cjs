@@ -35,9 +35,11 @@ function installFolder(root){
 /* msiexec with its own progress bar; 0 and 3010 (restart later) are success, 1602 is "cancelled" (the permission prompt) */
 async function runInstaller(root,file){
  const folder=installFolder(root);
- const args=['/i',file,'/passive','/norestart','INSTALLFOLDER='+folder];
+ // A value with spaces must reach msiexec as NAME="value". Node would quote the whole argument instead,
+ // and msiexec then shows its usage dialog instead of installing. A Windows path cannot contain a quote.
+ const args=['/i','"'+file+'"','/passive','/norestart','INSTALLFOLDER="'+folder+'"'];
  await new Promise((resolve,reject)=>{
-  const child=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','msiexec.exe'),args,{windowsHide:false,stdio:'ignore'});
+  const child=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','msiexec.exe'),args,{windowsVerbatimArguments:true,windowsHide:false,stdio:'ignore'});
   child.on('error',reject);
   child.on('exit',code=>{
    log(root,'msiexec exit '+code);
