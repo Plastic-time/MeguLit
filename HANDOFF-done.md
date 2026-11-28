@@ -2,6 +2,8 @@
 
 从 HANDOFF.md 挪过来的，最新的在最上面。每行：日期 · 谁 · 做什么 · issue · PR。细节点 PR 看。开工前先在这里搜一下要做的事
 
+- 11-29 · 魚魚棟 · Claude · 隐藏原文时原文第二行露出（Ciel 逐字绘制，引擎开关「按台词顺序续藏」） · — · #1443
+- 11-29 · 魚魚棟 · Claude · 隐藏原文时名字框的说话人名字也被藏：撤回 #1436 通用规则，按引擎声明名字括号（Ciel 首个），没声明的引擎阅读层补画名牌 · — · #1439、#1442
 - 11-29 · 魚魚棟 · Claude（服务器/官网/账号/CI） · 偶发失败的测试：learning-responsive 计时、五十音、SoftPal 文件锁、YU-RIS update.ypf、首页换卡、传火碑 200ms · — · #1447、#1448、#1446、#1449
 - 11-29 · 魚魚棟 · Claude · 剧本说话人接进索引（第一批）：CatSystem2、SoftPal、CMVS 读取器输出 who，名字不再当成正文行 · — · #1445
 - 11-29 · 魚魚棟 · Claude · 知识入口整理：新增 docs/README.md 总目录、精简 AGENTS.md（细则挪进 docs/dev-rules.md、docs/architecture.md） · — · #1440、#1441
