@@ -71,7 +71,7 @@ async function serve(req,res){
  if(!file.startsWith(web+path.sep)||!['.js','.css','.svg','.woff','.woff2','.png'].includes(path.extname(file))){res.statusCode=403;return res.end();}
  try{const bytes=fs.readFileSync(file);res.setHeader('content-type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'application/octet-stream');res.end(bytes);}catch{res.statusCode=404;res.end();}
 }
-function sourceHashes(){return Object.fromEntries(['web/app.js','web/original-scan.js','services/bridge.cjs','services/embedded-japanese.cjs','services/embedded-japanese-jobs.cjs','services/embedded-japanese-worker.cjs','services/original-engines/utage-embedded.cjs'].map(f=>[f,sha(fs.readFileSync(path.join(target,f)))]));}
+function sourceHashes(){return Object.fromEntries(['web/app.js','web/original-scan.js','services/bridge.cjs','services/japanese-actions.cjs','services/embedded-japanese.cjs','services/embedded-japanese-jobs.cjs','services/embedded-japanese-worker.cjs','services/original-engines/utage-embedded.cjs'].filter(f=>f!=='services/japanese-actions.cjs'||fs.existsSync(path.join(target,f))).map(f=>[f,sha(fs.readFileSync(path.join(target,f)))]));}
 async function run(){
  server=http.createServer((req,res)=>void serve(req,res).catch(e=>{errors.push({kind:'http',message:e.message});res.destroy();}));
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
