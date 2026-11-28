@@ -42,6 +42,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 翻译上下文拉长（按 token 预算，默认约 40 句，滑杆显示花费）、每部游戏的「游戏档案」（角色、术语、按章梗概，剧本离线生成，翻译只带相关片段）、按档案自动写独立提示词（不覆盖手写） | — | （未开） | 11-29 | 设计方案待总指挥过目 |
 | 魚魚棟 · Claude | Ciel 上一句不刷走（1.4.26 群反馈，选项后触发）：引擎声明 page.textPages false，选项后场景重发不再整局堆叠；按 LunaHook 特征认出 Ciel | — | fix/ciel-adv-stacking | 11-29 | 等 CI（PR #1450） |
 | 魚魚棟 · Claude（服务器/官网/账号/CI） | api.megulit.com 撞 1027（免费 Workers 每天 10 万次用完）：测试不连线上、缩略图走 R2 公共域名 img.megulit.com、The Seed 少重连、额度用完提示「北京时间 8 点恢复」并停止重试 | — | fix/tests-offline、fix/relay-quota、fix/daily-thumbs、fix/seed-live-quiet | 11-29 | 等 CI（PR #1432 优先、#1431、#1433、#1434）；relay 北京时间 8 点后部署（0043、0044 迁移 + #1435） |
 | 魚魚棟 · Claude（服务器/官网/账号/CI） | 偶发失败的测试：learning-responsive 计时、五十音、SoftPal 文件锁、YU-RIS update.ypf、首页换卡、传火碑 200ms | — | fix/flaky-softpal-yuris、fix/flaky-kana-homecard、fix/flaky-learning-torch | 11-29 | 在做 |
@@ -56,8 +57,6 @@
 | 魚魚棟 · Claude | 顶栏「广场」改名「社区」（Community / コミュニティ） | — | fix/plaza-to-community | 11-28 | 等合并（PR #1421，CI 绿） |
 | 魚魚棟 · Claude | 1.4.26 设置「运行组件」中文残缺（注→汪、语缺顶）、简繁字体混排；disc-mount 补中文名和说明 | — | claude/runtime-list-cjk | 11-28 | 等 CI |
 | 魚魚棟 · Claude | 语音「已就绪」却读不出声音（1.4.26 群反馈）：引擎启动卡在连 huggingface.co，改离线启动；已就绪按引擎实际响应；读取失败写明原因和下一步 | — | fix/aivis-ready-voices | 11-28 | 在做 |
-| 魚魚棟 · Claude | megulit-engine：Rust 直读引擎剧本（设计文档 + KiriKiri 原型） | — | claude/megulit-engine | 11-28 | 等 CI（PR #1365） |
-| 魚魚棟 · Claude | 批量骨架 seed 生成器：一批目录离线认引擎、算 key、写 skeleton seed，出可信度清单（基于 #1362） | — | claude/seed-skeleton-batch | 11-28 | 等 CI（PR #1366） |
 | 魚魚棟 · Claude | 台词按说话人上色：取游戏原色不再发灰（アイキス3 sexy アヤメ），颜色页新增「分角色」按作品改色 | — | feat/speaker-colors | 11-28 | 等合并（PR #1359，CI 全绿） |
 | 魚魚棟 · Claude | 注音字体默认 Noto Sans JP，随 MeguLit 自带、优先用自带文件；下拉框标「自带」；旧默认 Meiryo 的老用户迁移过去 | — | claude/bundled-noto-ruby | 11-28 | 在做 |
 | 魚魚棟 · Claude | 修 main：统一提示接管 title 后 el.title 仍能读写提示（#1344 合并后校准按钮测试失败） | — | claude/fix-main-tip-title | 11-28 | 等合并（PR #1350，CI 全绿） |
