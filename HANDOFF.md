@@ -22,7 +22,6 @@
 
 | 游戏 | VNDB | 发行版 | 引擎 | 状态 | 谁 | PR / seed |
 |---|---|---|---|---|---|
-| Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）：Naninovel 被丢弃文本流诊断 | #1495 | diag/naninovel-dropped-streams | 11-30 | 在做 |
 | 魚魚棟 · Claude（主界面 UI） | 游戏详情页「游戏档案」：角色表、术语表可看可改可删可恢复 | — | feat/game-memory-ui | 11-29 | 等合并 #1489 |
 | 魚魚棟 · Claude（主界面 UI） | 文库发现页和阅读器侧栏外观对齐 | — | novel/redesign-2 | 11-29 | 等合并 #1490 |
 | 魚魚棟 · Claude（主界面 UI） | 设置→本地模型「帮我选」：读配置推荐、一键安装并使用、试译 | — | feat/model-picker-ui | 11-29 | 等合并 #1491 |
