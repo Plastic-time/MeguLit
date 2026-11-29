@@ -521,7 +521,7 @@ async function dispatch(request,runtime=null) {
       case 'cn_guide_fix':{const id=String(request.id),cg=require('./cn-version-guide.cjs'),row=db.prepare('SELECT executable,original FROM games WHERE id=? AND removed_at IS NULL').get(id);if(!row?.executable)throw Error('GAME_NOT_FOUND');const dir=require('./patch-swap.cjs').gameDirectory(root,id,row.executable,JSON.parse(row.original||'{}').library?.dir);
         if(request.kind==='swap'){const result=require('./game-language.cjs').select(db,id,'ja',undefined,root);
           return {...result,patch:result.changed?await pairRestoredTranslation(id,runtime):false};}
-        if(request.kind==='reveal'){const file=require('node:path').resolve(String(request.path||''));if(!cg.revealable(dir,file))throw Error('CN_GUIDE_PATH');const child=spawn('explorer.exe',['/select,'+file],{windowsHide:true,detached:true,stdio:'ignore'});child.on('error',()=>{});child.unref();return {ok:true};}
+        if(request.kind==='reveal'){const file=require('node:path').resolve(String(request.path||''));if(!cg.revealable(dir,file))throw Error('CN_GUIDE_PATH');require('../core/explorer.cjs').reveal(file,spawn);return {ok:true};}
         throw Error('CN_GUIDE_FIX');}
       case 'game_original_executable':{const id=String(request.id),result=require('./game-language.cjs').originalExecutable(db,id,root,request.mode,request.executable);
         if(request.mode)require('./torch-receive.cjs').enqueue(root,[id],{force:true,priority:'user'});
@@ -534,10 +534,10 @@ async function dispatch(request,runtime=null) {
       case 'diagnostics_build':return require('./diagnostics.cjs').build(root,db,String(request.id),{version:String(request.version||'').slice(0,40)});
       /* 2026-11-12 About > Uninstall MeguLit: the uninstaller window runs on its own (it closes MeguLit itself) */
       case 'uninstall_open':{const script=path.join(root,'setup','uninstall.ps1');if(!fs.existsSync(script))throw Error('UNINSTALLER_MISSING');const ps=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');const child=spawn(ps,['-NoProfile','-ExecutionPolicy','Bypass','-STA','-WindowStyle','Hidden','-File',script,'-Root',root],{windowsHide:true,detached:true,stdio:'ignore'});child.on('error',()=>{});child.unref();return {opened:true};}
-      case 'diagnostics_reveal':{const file=require('./diagnostics.cjs').ownPackage(root,request.path);const child=spawn('explorer.exe',['/select,'+file],{windowsHide:true,detached:true,stdio:'ignore'});child.on('error',()=>{});child.unref();return {ok:true};}
+      case 'diagnostics_reveal':{const file=require('./diagnostics.cjs').ownPackage(root,request.path);require('../core/explorer.cjs').reveal(file,spawn);return {ok:true};}
       case 'diagnostics_build_all':return require('./diagnostics.cjs').buildAll(root,db,{version:String(request.version||'').slice(0,40)}); /* E394 whole-app package from About */
       case 'logs_export_desktop':return require('./log-export.cjs').exportToDesktop(root,db,{problem:String(request.problem||''),version:String(request.version||'').slice(0,40)}); /* 提取日志: whole-app package on the desktop for the QQ group */
-      case 'logs_export_reveal':{const file=require('./log-export.cjs').ownExport(request.path);const child=spawn('explorer.exe',['/select,'+file],{windowsHide:true,detached:true,stdio:'ignore'});child.on('error',()=>{});child.unref();return {ok:true};}
+      case 'logs_export_reveal':{const file=require('./log-export.cjs').ownExport(request.path);require('../core/explorer.cjs').reveal(file,spawn);return {ok:true};}
       case 'library_developers':return require('./nsfw.cjs').developers(db,root);
       case 'game_developer':return await require('./nsfw.cjs').developerOf(db,root,String(request.id||''));
       case 'nsfw_state':return await require('./nsfw.cjs').state(db,root,{wait:request.wait===true});
@@ -792,7 +792,7 @@ async function dispatch(request,runtime=null) {
       case 'grammar_bluebook_import':{const B=require('./bluebook.cjs'),since=Number(request.since)||0,f=B.newDeck(since);if(!f)return {found:false};
         const prev=Number(request.size)||-1;if(f.size!==prev||Date.now()-f.mtime<1500)return {found:true,ready:false,size:f.size,file:path.basename(f.file)};
         const config=runtime?.config?.()||store.readJSON(path.join(root,'data','config','v4-preferences.json'));
-        const r=await B.importDeck(f.file,{anki:new(require('../core/anki.cjs').Anki)(),config,open:file=>{const c=spawn('explorer.exe',[file],{detached:true,stdio:'ignore'});c.on('error',()=>{});c.unref();}});
+        const r=await B.importDeck(f.file,{anki:new(require('../core/anki.cjs').Anki)(),config,open:file=>require('../core/explorer.cjs').open(file,spawn)});
         return {found:true,ready:true,file:path.basename(f.file),...r};}
       /* 学习 → 奖励: magic points, titles and the collected lines */
       case 'learning_rewards':return require('./learning-rewards.cjs').state(db);

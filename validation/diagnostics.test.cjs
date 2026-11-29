@@ -109,7 +109,7 @@ test('upload is not configured without an endpoint and posts multipart when it i
 test('bridge and UI are wired',()=>{
  const bridge=fs.readFileSync(path.join(__dirname,'../services/bridge.cjs'),'utf8');
  for(const action of ['adaptation_overview','diagnostics_build','diagnostics_reveal','diagnostics_upload'])assert.ok(bridge.includes(`case '${action}'`),action);
- assert.match(bridge,/'\/select,'\+file\]/);
+ assert.match(bridge,/case 'diagnostics_reveal':[^\n]*explorer\.cjs'\)\.reveal\(file,spawn\)/);
  const ui=fs.readFileSync(path.join(__dirname,'../web/diagnostics-ui.js'),'utf8');
  for(const file of ['diagnostics-ui.js','adaptation-overview.js']){const src=fs.readFileSync(path.join(__dirname,'../web',file),'utf8').replace(/^\/\/ SPDX[^\n]*\n/,'');assert.doesNotMatch(src,/(^|[^:])\/\/(?!\/)/m,file+': no inline // comments');}
  assert.match(fs.readFileSync(path.join(__dirname,'../web/game-detail.js'),'utf8'),/openDiagnostics\(/);
