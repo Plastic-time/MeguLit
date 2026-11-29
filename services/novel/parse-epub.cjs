@@ -41,6 +41,12 @@ function resolveHref(base, href) {
 /* ---- 正文：<ruby> 先摘出来（EPUB 的注音比重新分词准），其余标签按块级换行 ---- */
 function htmlToBlocks(html) {
   const found = [];
+  const annotations = [];
+  const rubyText = parts => {
+    if (!parts.length) return '';
+    annotations.push(parts);
+    return '\u0000RUBY' + (annotations.length - 1) + '\u0000';
+  };
   let text = String(html || '')
     .replace(/<\?xml[^>]*\?>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -52,12 +58,24 @@ function htmlToBlocks(html) {
       found.push({ src });
       return `\n\u0000IMG${found.length - 1}\u0000\n`;
     })
-    .replace(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/gi, (match, inner) => {
-      const rt = /<rt\b[^>]*>([\s\S]*?)<\/rt>/i.exec(inner);
-      const base = inner.replace(/<rt\b[^>]*>[\s\S]*?<\/rt>/gi, '').replace(/<rp\b[^>]*>[\s\S]*?<\/rp>/gi, '');
-      const surface = stripTags(base);
-      const reading = rt ? stripTags(rt[1]) : '';
-      return reading ? `${surface}（${reading}）` : surface;
+    .replace(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/gi, (_, inner) => {
+      const markup = inner.replace(/<rp\b[^>]*>[\s\S]*?<\/rp>/gi, '');
+      let cursor = 0;
+      let result = '';
+      let parts = [];
+      for (const match of markup.matchAll(/<rt\b[^>]*>([\s\S]*?)<\/rt>/gi)) {
+        const base = stripTags(markup.slice(cursor, match.index));
+        const reading = stripTags(match[1]);
+        if (base && reading) {
+          parts.push({ base, reading });
+        } else if (base || (cursor === 0 && reading)) {
+          result += rubyText(parts) + rubyText([{ base, reading }]);
+          parts = [];
+        }
+        cursor = match.index + match[0].length;
+      }
+      const tail = stripTags(markup.slice(cursor));
+      return result + rubyText(parts) + (tail ? rubyText([{ base: tail, reading: '' }]) : '');
     })
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|h[1-6]|li|blockquote|tr|section|article|dd|dt)>/gi, '\n')
@@ -65,6 +83,7 @@ function htmlToBlocks(html) {
   text = decodeEntities(text).replace(/\u00a0/g, ' ');
   const paragraphs = [];
   const images = [];
+  const ruby = [];
   for (const raw of text.split(/\n+/)) {
     const marker = /^\u0000IMG(\d+)\u0000$/.exec(raw.trim());
     if (marker) {
@@ -73,9 +92,30 @@ function htmlToBlocks(html) {
       continue;
     }
     const line = raw.replace(/[ \t\u3000]+/g, ' ').trim();
-    if (line) paragraphs.push(line);
+    if (!line) continue;
+    const spans = [];
+    let cursor = 0;
+    let offset = 0;
+    // Decoded ruby text stays outside the paragraph splitter and entity decoder.
+    paragraphs.push(line.replace(/\u0000RUBY(\d+)\u0000/g, (match, id, index) => {
+      const parts = annotations[Number(id)];
+      const reading = parts.map(part => part.reading).join('');
+      const inline = reading ? '（' + reading + '）' : '';
+      const inlineLength = [...inline].length;
+      offset += [...line.slice(cursor, index)].length;
+      for (const [partIndex, { base, reading }] of parts.entries()) {
+        const end = offset + [...base].length;
+        // Only the last base span hides the combined parenthesized reading.
+        const through = partIndex === parts.length - 1 ? end + inlineLength : end;
+        if (base && reading) spans.push([offset, end, reading, through]);
+        offset = through;
+      }
+      cursor = index + match.length;
+      return parts.map(part => part.base).join('') + inline;
+    }));
+    ruby.push(spans);
   }
-  return { paragraphs, images };
+  return { paragraphs, images, ruby };
 }
 
 function htmlToParagraphs(html) {
@@ -193,7 +233,7 @@ function seriesInfo(opf) {
   return name ? { title: name.trim().slice(0, 160), position: position?.trim() && Number.isFinite(Number(position)) ? Number(position) : null } : null;
 }
 
-async function readEpub(file) {
+async function readEpub(file, { textOnly = false } = {}) {
   const list = await zip.entries(file, { maxIndex: MAX_BYTES, maxEntries: 20000 }).catch(() => { throw Error('NOVEL_EPUB_DAMAGED'); });
   if (!list.length) throw Error('NOVEL_EPUB_DAMAGED');
   const normalize = name => resolveHref('', name).normalize('NFC');
@@ -258,15 +298,18 @@ async function readEpub(file) {
     /* 正文第一行常常就是章名本身，和目录标题重复，去掉 */
     if (chapterTitle && paragraphs.length > 1 && squash(paragraphs[0]) === squash(chapterTitle)) {
       paragraphs.shift();
+      blocks.ruby.shift();
       for (const img of blocks.images) img.after = Math.max(0, img.after - 1);
     }
     chapters.push({
       title: chapterTitle,
       paragraphs,
+      ...(textOnly || blocks.ruby.some(spans => spans.length) ? { ruby: blocks.ruby } : {}),
       images: blocks.images.map(img => ({ after: img.after, href: resolveHref(path.posix.dirname(href), img.src) }))
     });
   }
   if (!chapters.length) throw Error('NOVEL_EPUB_CONTENT');
+  if (textOnly) return { chapters };
 
   /* 插图实体：按 href 去重，交给导入层落盘 */
   const assets = [];

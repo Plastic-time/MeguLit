@@ -3,8 +3,14 @@
 
 const { createHash } = require('node:crypto');
 const { isbnOf, titleParts } = require('./identity.cjs');
+const { simplify } = require('./forms.cjs');
 
 const key = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const simplifiedKey = value => key(simplify(value));
+
+function japaneseChinese(a, b) {
+  return (a === 'ja' && b === 'zh') || (a === 'zh' && b === 'ja');
+}
 
 function languageOf(value) {
   const name = String(value?.language || value?.languages || '').trim().toLowerCase();
@@ -35,8 +41,10 @@ function label(value) {
   const decoration = raw.replace(/\.(?:epub|pdf|txt)$/iu, '')
     .replace(/(?:\s*[([](?:電子書籍版|電子版|电子版|電子書籍|文庫版|精校版?|校对版|簡體中文版?|简体中文版?|繁體中文版?|繁体中文版?|中文版|日文版|日语版|日本語版|EPUB|PDF)\s*[)\]])+$/iu, '')
     .replace(/\s+(?:简体中文|繁體中文|繁体中文|中文版|日文版|日本語版)$/u, '').trim();
-  const cleaned = titleParts(decoration);
-  const title = cleaned.title;
+  const series = /^(.+?)(?:系列|シリーズ)\s*[-:]\s*第\s*([零〇一二两兩三四五六七八九十百\d]+(?:\.\d+)?)\s*[巻卷册冊]\s+(.+)$/u.exec(decoration);
+  const seriesName = series?.[1].trim() || '';
+  const seriesVolume = series ? ordinal(series[2]) : null;
+  const title = titleParts(series ? series[3] : decoration).title;
   const compound = special.test(decoration) || range.test(decoration) ||
     /改訂版|改订版|修訂版|修订版|新装版|完全版|増補版|增订版|增補版|特装版|特裝版|豪華版|豪华版|典藏版/u.test(decoration);
   let part = '';
@@ -51,13 +59,13 @@ function label(value) {
   const simple = titleParts(base);
   const numbered = explicit?.[1].trim() ? ordinal(explicit[2] || explicit[3]) : simple.volume != null && simple.volume <= 200 ? simple.volume : null;
   base = explicit?.[1].trim() || (numbered != null ? simple.base : base);
-  return { name: base, title, key: key(base), full: key(title), raw: decoration.toLowerCase(), volume: numbered, part, compound };
+  return { name: base, title, key: key(base), full: key(title), raw: decoration.toLowerCase(),
+    volume: numbered ?? seriesVolume, seriesName, seriesVolume, part, compound };
 }
 
 const authorKey = value => key(String(value || '').normalize('NFKC').replace(/(?:著|著者|作者|原作)\s*$/u, ''));
-function authorMatches(a, b) {
-  return a && b && a === b;
-}
+// The shared table lacks 維, which already matched across languages in author names.
+const translatedAuthorKey = value => simplifiedKey(value.replace(/維/g, '维'));
 
 function aliases(book, title) {
   return [book.alternate, ...(book.aliases || [])].filter(Boolean).map(label).filter(alias =>
@@ -71,24 +79,59 @@ function identifiers(value) {
   return [...new Set(parsed.filter(Boolean))];
 }
 
+// Some EPUBs only name their series and volume in the package metadata.
+function titleFromChapters(value, chapters) {
+  const declared = label(value);
+  const series = /^(.*?)(?:シリーズ|系列)$/u.exec(declared.name);
+  if (declared.compound || declared.part || declared.volume == null || declared.seriesVolume != null || !series) return null;
+  const headings = new Map();
+  let chars = 0;
+  for (const chapter of chapters()) {
+    chars += chapter.chars;
+    if (chapter.chars < 1000 || chapter.title.length > 80) continue;
+    const heading = label(chapter.title);
+    if (!heading.part || heading.compound || heading.volume != null) continue;
+    const current = headings.get(heading.full) || { title: heading.title, count: 0, chars: 0 };
+    current.count++;
+    current.chars += chapter.chars;
+    headings.set(heading.full, current);
+  }
+  const [match] = headings.values();
+  return headings.size === 1 && match.count >= 2 && match.chars >= chars * .4
+    ? { title: match.title, seriesName: series[1].trim(), seriesVolume: declared.volume } : null;
+}
+
 function descriptor(book) {
   const title = label(book.title);
-  return { title, lang: languageOf(book), isbns: identifiers(book.isbn), sourceIsbn: isbnOf(book.sourceIsbn),
-    author: authorKey(book.author), aliases: aliases(book, title) };
+  title.seriesName ||= book.seriesName || '';
+  title.seriesVolume ??= book.seriesVolume ?? null;
+  title.volume ??= title.seriesVolume;
+  const lang = languageOf(book);
+  const names = [title.key, ...aliases(book, title)];
+  const translatedNames = (lang === 'ja' || lang === 'zh') ? names.map(simplifiedKey) : [];
+  return { title, lang, isbns: identifiers(book.isbn), sourceIsbn: isbnOf(book.sourceIsbn),
+    author: authorKey(book.author), names, translatedNames };
 }
 
 function sameEdition(a, b) {
   if (!a.title.key || !b.title.key) return false;
   const exactIsbn = a.isbns.some(isbn => b.isbns.includes(isbn));
   if (a.title.volume !== b.title.volume || a.title.part !== b.title.part) return false;
+  if (a.title.seriesVolume != null && b.title.seriesVolume != null && a.title.seriesVolume !== b.title.seriesVolume) return false;
+  const translated = japaneseChinese(a.lang, b.lang);
+  const seriesKey = translated ? simplifiedKey : key;
+  if (a.title.seriesName && b.title.seriesName && seriesKey(a.title.seriesName) !== seriesKey(b.title.seriesName)) return false;
   if (a.title.compound || b.title.compound) return exactIsbn && a.title.raw === b.title.raw;
   if (exactIsbn) return true;
   if (!a.lang || !b.lang) return false;
   if (a.sourceIsbn && b.isbns.includes(a.sourceIsbn) || b.sourceIsbn && a.isbns.includes(b.sourceIsbn)) return true;
-  if (!authorMatches(a.author, b.author)) return false;
+  if (!a.author || !b.author || (translated
+    ? translatedAuthorKey(a.author) !== translatedAuthorKey(b.author)
+    : a.author !== b.author)) return false;
   if (a.lang === b.lang) return a.title.full === b.title.full && !(a.isbns.length && b.isbns.length);
-  return a.title.key === b.title.key || a.aliases.includes(b.title.key) || b.aliases.includes(a.title.key) ||
-    a.aliases.some(alias => b.aliases.includes(alias));
+  const left = translated ? a.translatedNames : a.names;
+  const right = translated ? b.translatedNames : b.names;
+  return left.some(name => right.includes(name));
 }
 
 function groups(books) {
@@ -96,7 +139,7 @@ function groups(books) {
   const output = [];
   for (const book of books) {
     const identity = descriptor(book);
-    const keys = new Set([identity.title.key, ...identity.aliases,
+    const keys = new Set([...identity.names, ...identity.translatedNames.map(name => '@' + name),
       ...[...identity.isbns, identity.sourceIsbn].filter(Boolean).map(isbn => '#' + isbn)].filter(Boolean));
     const candidates = new Set([...keys].flatMap(value => [...(index.get(value) || [])]));
     const matches = [...candidates].filter(group => group.entries.every(entry => sameEdition(identity, entry.identity)));
@@ -123,9 +166,9 @@ function canonicalTitle(book) {
   const source = label(book.title);
   const original = label(book.originalTitle);
   if (source.compound) return String(book.title || '').normalize('NFKC').trim();
-  if (!original.name || original.compound || (original.volume != null && original.volume !== source.volume) ||
+  if (!original.name || original.compound || (original.volume != null && original.volume !== (source.volume ?? book.seriesVolume)) ||
       (original.part && original.part !== source.part)) return source.title;
-  const numbered = source.volume == null || original.volume === source.volume ? '' : ' ' + source.volume;
+  const numbered = source.volume == null || source.seriesVolume != null || original.volume === source.volume ? '' : ' ' + source.volume;
   const part = source.part && !original.part ? ' ' + source.part + '巻' : '';
   return original.title + numbered + part;
 }
@@ -134,7 +177,7 @@ function collections(books, metadata) {
   const candidates = new Map();
   for (const book of books) {
     const record = metadata.get(book.id);
-    const identity = label(book.title);
+    const identity = label(record?.declaredTitle || book.title);
     const author = authorKey(book.author || record?.author);
     if (!author || identity.compound || identity.part) continue;
     const series = record?.series || {};
@@ -158,4 +201,4 @@ function attachEditionAliases(books) {
   return books.map(book => mapped.get(book.id) || book);
 }
 
-module.exports = { groups, languageOf, label, canonicalTitle, collections, identifiers, attachEditionAliases, withSharedAliases };
+module.exports = { groups, languageOf, label, canonicalTitle, collections, identifiers, attachEditionAliases, withSharedAliases, titleFromChapters };

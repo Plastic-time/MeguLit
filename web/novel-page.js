@@ -8,7 +8,7 @@ import { createPdfCover, openPdfReader } from './novel-pdf-reader.js';
 import { discoverMessages, novelImportError, paintDiscovery, paintDiscoveryDetail } from './novel-discover.js';
 import { mountWebNovel, webMessages } from './novel-web.js';
 import { capsuleSpringFrames } from './capsule-spring.js';
-import { applyShelfFlowSettings, bindShelfFlow, createCoverPreview, liftCoverForDetail, reducedMotion, shelfMotionPreference } from './novel-shelf.js';
+import { applyShelfFlowSettings, bindNovelCover, novelCoverSource, bindShelfFlow, createCoverPreview, liftCoverForDetail, reducedMotion, shelfMotionPreference } from './novel-shelf.js';
 import { bindShelfDrag } from './novel-shelf-drag.js';
 
 const SORT_KEY = 'megulit-novel-sort';
@@ -120,6 +120,7 @@ export async function mountNovel(main, ctx) {
   let view = readChoice(VIEW_KEY, viewKeys);
   let shelfFlow;
   let stopDetailEntry;
+  let detailRequest = 0;
   let flowBook;
   let query = '';
   let shelfRequest;
@@ -802,11 +803,12 @@ export async function mountNovel(main, ctx) {
       const old = oldCards.get(book.id);
       const count = String(book.collection?.books.length || 0);
       if (old && old.dataset.nvTitle === book.title && old.dataset.nvCount === count &&
-          (old.querySelector('.nv-cover img, .nv-flow-cover img')?.getAttribute('src') || '') === (book.cover || '')) return old;
+          novelCoverSource(old.querySelector('.nv-cover img, .nv-flow-cover img')) === (book.cover || '')) return old;
       template.innerHTML = bookCard(book);
       const card = template.content.firstElementChild;
       card.dataset.nvTitle = book.title;
       card.dataset.nvCount = count;
+      bindNovelCover(card.querySelector('.nv-cover img, .nv-flow-cover img'), card.querySelector('.nv-flow-volume'));
       if (view === 'cover') {
         const cover = card.querySelector('.nv-book-object');
         cover.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch' && !shelfDrag.active()) preview.open(book, cover); });
@@ -851,7 +853,9 @@ export async function mountNovel(main, ctx) {
 
   /* ---------------- 详情 ---------------- */
 
-  async function paintDetail(id, entry) {
+  async function paintDetail(id, entry, previous) {
+    const request = ++detailRequest;
+    const stale = () => cancelled || !aliveNow() || reading || bookId !== id || request !== detailRequest;
     const animations = [];
     let flight;
     let cancelled = false;
@@ -868,14 +872,20 @@ export async function mountNovel(main, ctx) {
       entry.flow.inert = true;
       toolbar.inert = true;
       stopDetailEntry = stop;
-    } else {
+    } else if (!previous) {
       bodyEl.innerHTML = `<div class="nv-loading">${esc(w.loading)}</div>`;
     }
     let detail;
     try {
       detail = await api('novel_detail', { id });
     } catch (error) {
-      if (cancelled || !aliveNow() || bookId !== id) return;
+      if (stale()) return;
+      if (previous) {
+        bookId = previous.id;
+        previous.picker.value = previous.id;
+        toast(String(error?.message || error));
+        return;
+      }
       if (entry) {
         stop();
         releaseShelfFlow();
@@ -884,7 +894,7 @@ export async function mountNovel(main, ctx) {
       bodyEl.innerHTML = emptyState(w.notFound, String(error?.message || error));
       return;
     }
-    if (cancelled || !aliveNow() || bookId !== id) return;
+    if (stale()) return;
     if (entry) {
       if (!reducedMotion()) {
         flight = liftCoverForDetail(entry.art);
@@ -894,7 +904,7 @@ export async function mountNovel(main, ctx) {
         }
         await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
       }
-      if (cancelled || !aliveNow() || bookId !== id) return;
+      if (stale()) return;
       releaseShelfFlow();
       toolbar.hidden = true;
       toolbar.inert = false;
@@ -904,7 +914,8 @@ export async function mountNovel(main, ctx) {
     const coverHtml = source => source
       ? `<img src="${esc(source)}" alt="" draggable="false">`
       : `<span class="nv-spine nv-spine-lg"><span>${esc(book.title)}</span></span>`;
-    bodyEl.innerHTML = `
+    const next = document.createElement('div');
+    next.innerHTML = `
       <div class="nv-detail">
         <button type="button" class="nv-back" data-nv-back>‹ ${esc(collectionId ? w.backToCollection : w.back)}</button>
         <div class="nv-detail-layout">
@@ -931,20 +942,49 @@ export async function mountNovel(main, ctx) {
           <aside class="nv-detail-side detail-main" aria-label="${esc(onlineLabels.info)}"></aside>
         </div>
       </div>`;
-    const detailView = bodyEl.querySelector('.nv-detail');
-    detailView.querySelector('[data-nv-edition]')?.addEventListener('change', event => {
-      bookId = event.target.value;
-      paint();
+    const detailView = next.firstElementChild;
+    const targetCover = detailView.querySelector('.nv-detail-cover img');
+    const currentCover = previous?.view.querySelector('.nv-detail-cover img');
+    if (previous && targetCover && novelCoverSource(currentCover) === book.cover) {
+      targetCover.replaceWith(currentCover);
+    } else {
+      bindNovelCover(targetCover);
+      if (previous && targetCover && !targetCover.complete) {
+        let timeout;
+        await Promise.race([targetCover.decode().catch(() => {}),
+          new Promise(resolve => { timeout = setTimeout(resolve, 200); })]);
+        clearTimeout(timeout);
+        if (stale()) return;
+      }
+    }
+    const keepFocus = previous?.picker === document.activeElement;
+    bodyEl.replaceChildren(detailView);
+    const editionPicker = detailView.querySelector('[data-nv-edition]');
+    if (keepFocus) editionPicker?.focus({ preventScroll: true });
+    editionPicker?.addEventListener('change', () => {
+      const nextId = editionPicker.value;
+      if (bookId === nextId) return;
+      bookId = nextId;
+      if (nextId === book.id) {
+        ++detailRequest;
+        return;
+      }
+      paintDetail(nextId, null, { id: book.id, view: detailView, picker: editionPicker });
     });
     if (book.format === 'pdf' && !book.cover) createPdfCover(api, book.id).then(cover => {
       if (!cover || !detailView.isConnected || !aliveNow()) return;
       book.cover = cover;
-      detailView.querySelector('.nv-detail-cover').innerHTML = coverHtml(cover);
+      const target = detailView.querySelector('.nv-detail-cover');
+      target.innerHTML = coverHtml(cover);
+      bindNovelCover(target.querySelector('img'));
       shelf = null;
     });
     bindNovelOnline(detailView, { book, api, esc, locale, isCurrent: aliveNow, onCover: cover => {
       const target = detailView.querySelector('.nv-detail-cover');
-      if (target && cover) target.innerHTML = coverHtml(cover);
+      if (target && cover) {
+        target.innerHTML = coverHtml(cover);
+        bindNovelCover(target.querySelector('img'));
+      }
       // Returning to the shelf should pick up the new image even if polling paused here.
       shelf = null;
     } });
@@ -961,6 +1001,7 @@ export async function mountNovel(main, ctx) {
     }
     bodyEl.querySelector('[data-nv-back]').onclick = () => { bookId = ''; paint(); };
     const open = (chapterIdx, charOffset, startPage) => {
+      bookId = book.id;
       reading = { id: book.id, format: book.format, hasCover: Boolean(book.cover), chapterIdx: chapterIdx || 0, charOffset: charOffset || 0, startPage };
       paint();
     };

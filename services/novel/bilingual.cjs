@@ -6,7 +6,7 @@ const path = require('node:path');
 const { isMainThread, parentPort, Worker, workerData } = require('node:worker_threads');
 const { languageOf } = require('./editions.cjs');
 
-const version = 2;
+const version = 5;
 const han = /\p{Script=Han}/u;
 const { standard } = require('./forms.cjs');
 
@@ -28,21 +28,100 @@ function features(value) {
 
 const editorialHeading = /^\s*(?:(?:[【［（(「]\s*)?(?:(?:追加的|附加的)?[译譯]者(?:的)?[话話]|译者序|譯者序|译后记|譯後記|译者注|譯者註|译注|譯註|校对注|校對註|汉化组(?:注|的话|后记)|漢化組(?:註|的話|後記)|翻译组(?:注|的话)|翻譯組(?:註|的話))(?=\s|[:：】］）)」]|$)|(?:转载请(?:注明|保留)|轉載請(?:註明|保留)|仅供(?:学习|交流)|僅供(?:學習|交流)))/u;
 const enclosedNote = /[（(【\[]\s*(?:译者注|譯者註|译注|譯註|汉化组注|漢化組註)\s*[:：][^）)】\]\n]*[）)】\]]/gu;
+const brackets = new Map(['「」', '『』', '“”', '‘’', '«»', '（）', '()', '【】', '［］', '[]', '〈〉', '《》', '""'].map(pair => [...pair]));
+const dialogueOpen = /^[「『“‘«"]/u;
 
-function units(chapters, locale) {
+function enclosedRanges(text) {
+  const stack = [];
+  const ranges = [];
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    const top = stack.at(-1);
+    if (top?.close === char) {
+      ranges.push([stack.pop().start, index + 1]);
+    } else if (brackets.has(char)) {
+      stack.push({ start: index, close: brackets.get(char) });
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0]);
+  return ranges.reduce((outer, range) => {
+    if (!outer.length || range[0] >= outer.at(-1)[1]) outer.push(range);
+    return outer;
+  }, []);
+}
+
+function outsideRanges(cuts, ranges) {
+  let index = 0;
+  return cuts.filter(cut => {
+    while (ranges[index]?.[1] <= cut) index++;
+    return !ranges[index] || cut <= ranges[index][0];
+  });
+}
+
+function paragraphLayout(chapter, translated) {
+  const paragraphs = chapter.paragraphs.flatMap((text, index) =>
+    translated && editorialHeading.test(text) ? [] : [{ index, text: translated ? text.replace(enclosedNote, '') : text }]);
+  const joined = paragraphs.map(({ text }) => text).join('\n');
+  let offset = 0;
+  const breaks = paragraphs.slice(0, -1).map(({ text }) => {
+    offset += text.length + 1;
+    return offset - 1;
+  });
+  const separate = new Set(outsideRanges(breaks, enclosedRanges(joined)));
+  return { ...chapter, paragraphs, separate };
+}
+
+function wordSpace(left, right) {
+  return /\p{Script=Latin}\p{M}*[,.!?;:]?$/u.test(left) && /^\p{Script=Latin}/u.test(right) ? ' ' : '';
+}
+
+function paragraphRuns(chapter, preserveBreaks) {
+  const runs = [];
+  let offset = 0;
+  for (const { index, text } of chapter.paragraphs) {
+    if (offset === 0 || preserveBreaks || chapter.separate.has(offset - 1)) {
+      runs.push({ text, positions: [{ index, start: 0 }] });
+    } else {
+      const run = runs.at(-1);
+      const separator = wordSpace(run.text, text);
+      run.positions.push({ index, start: run.text.length + separator.length });
+      run.text += separator + text;
+    }
+    offset += text.length + 1;
+  }
+  return runs;
+}
+
+function sentenceSpans(paragraph, segmenter) {
+  const ranges = enclosedRanges(paragraph);
+  const cuts = [...segmenter.segment(paragraph)].map(({ index }) => index);
+  for (const [start, end] of ranges) {
+    if (dialogueOpen.test(paragraph[start]) && !paragraph.slice(0, start).trim() &&
+        /^\s*[^\s\p{P}]/u.test(paragraph.slice(end))) cuts.push(end);
+  }
+  const starts = outsideRanges([...new Set(cuts)].sort((a, b) => a - b), ranges);
+  return starts.map((start, i) => {
+    const segment = paragraph.slice(start, starts[i + 1]);
+    const text = segment.trim();
+    const index = start + segment.length - segment.trimStart().length;
+    return { text, index };
+  });
+}
+
+function units(chapters, locale, counterparts) {
   const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
   const translated = locale === 'zh';
   return chapters.flatMap(chapter => {
-    if (translated && editorialHeading.test(chapter.title || '')) return [];
-    return chapter.paragraphs.flatMap((paragraph, paragraphIndex) => {
-      if (translated && editorialHeading.test(paragraph)) return [];
-      const spans = [...segmenter.segment(translated ? paragraph.replace(enclosedNote, '') : paragraph)];
-      return spans.flatMap(({ segment, index }, i) => {
-        const text = segment.trim();
+    // Keep matching paragraph layouts addressable. Otherwise join enclosed continuations in both editions.
+    const preserveBreaks = chapter.paragraphs.length === counterparts.get(chapter.idx)?.paragraphs.length;
+    return paragraphRuns(chapter, preserveBreaks).flatMap(({ text, positions }) => {
+      const spans = sentenceSpans(text, segmenter);
+      return spans.flatMap(({ text, index }, i) => {
         if (!text || (translated && editorialHeading.test(text))) return [];
         const normalized = text.normalize('NFKC');
+        const position = positions.findLast(position => position.start <= index);
         return [{
-          chapter: chapter.idx, paragraph: paragraphIndex, start: index, text, tokens: features(text),
+          chapter: chapter.idx, paragraph: position.index, start: index - position.start, text, tokens: features(text),
           length: Math.max(1, [...text].length),
           dialogue: /^[「『“‘«"]/u.test(text),
           emphatic: /[!?][」』”’»"\s]*$/u.test(normalized),
@@ -127,7 +206,8 @@ function alignGap(ja, zh, ratio, bounded) {
     else if (step === 2) i--;
     else if (step === 3) j--;
     else if (step === 4) {
-      pairs.push([ja[--i], zh[j - 2].text + zh[j - 1].text]);
+      const before = zh[j - 2].text, after = zh[j - 1].text;
+      pairs.push([ja[--i], before + wordSpace(before, after) + after]);
       j -= 2;
     } else break;
   }
@@ -135,8 +215,12 @@ function alignGap(ja, zh, ratio, bounded) {
 }
 
 function align(japanese, chinese) {
-  const ja = units(japanese, 'ja');
-  const zh = units(chinese, 'zh');
+  const originals = japanese.map(chapter => paragraphLayout(chapter, false));
+  const translations = chinese.filter(chapter => !editorialHeading.test(chapter.title || ''))
+    .map(chapter => paragraphLayout(chapter, true));
+  const byChapter = chapters => new Map(chapters.map(chapter => [chapter.idx, chapter]));
+  const ja = units(originals, 'ja', byChapter(translations));
+  const zh = units(translations, 'zh', byChapter(originals));
   if (!ja.length || !zh.length) return {};
   const byToken = new Map();
   for (const [index, entry] of zh.entries()) {
@@ -239,13 +323,14 @@ if (!isMainThread) {
   const { root, source, target } = workerData;
   try {
     const chapters = align(readChapters(root, source), readChapters(root, target));
+    const result = { chapters };
     if (Object.keys(chapters).length) {
       fs.mkdirSync(path.dirname(workerData.cache), { recursive: true });
       const temp = workerData.cache + '.' + process.pid + '.tmp';
-      fs.writeFileSync(temp, JSON.stringify(chapters));
+      fs.writeFileSync(temp, JSON.stringify(result));
       fs.renameSync(temp, workerData.cache);
     }
-    parentPort.postMessage(chapters);
+    parentPort.postMessage(result);
   } catch { parentPort.postMessage({}); }
 }
 
@@ -289,7 +374,7 @@ async function chapter(db, root, id, index) {
   const pending = prepare(db, root, id);
   if (!pending) return { available: false, sentences: {} };
   const value = await pending;
-  return { available: true, sentences: value[Number(index)] || {} };
+  return { available: true, sentences: value.chapters?.[Number(index)] || {} };
 }
 
 module.exports = { align, chapter, prepare };
