@@ -22,10 +22,6 @@
 
 | 游戏 | VNDB | 发行版 | 引擎 | 状态 | 谁 | PR / seed |
 |---|---|---|---|---|---|
-| Codex | 修复自动取帧取消与持续退避，核对手动校准 | — | fix/reader-capture-retry | 11-30 | 在做 |
-| Codex | Unity TMP 正文位置与当前句彩字校准 | — | fix/tmp-current-calibration | 11-30 | 回放 |
-| Codex | 前台事件与 tick 恢复守卫回放 | #1580 | test/foreground-restore-guards | 12-01 | 等 CI |
-| Codex | 图鉴 TMP 行坐标和滚动视口 | — | feat/naninovel-menu-geometry | 12-01 | 在做 |
 | Codex | 修复集成测试版构建与启动失败提示 | — | fix/testbuild-integration | 11-30 | 等 CI 和评审 #1513 |
 | 魚魚棟 · Claude（主界面 UI） | 游戏详情页「游戏档案」：角色表、术语表可看可改可删可恢复 | — | feat/game-memory-ui | 11-29 | 等合并 #1489 |
 | 魚魚棟 · Claude（主界面 UI） | 文库发现页和阅读器侧栏外观对齐 | — | novel/redesign-2 | 11-29 | 等合并 #1490 |
@@ -49,6 +45,10 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | 修复自动取帧取消与持续退避，核对手动校准 | — | fix/reader-capture-retry | 11-30 | 在做 |
+| Codex | Unity TMP 正文位置与当前句彩字校准 | — | fix/tmp-current-calibration | 11-30 | 回放 |
+| Codex | 前台事件与 tick 恢复守卫回放 | #1580 | test/foreground-restore-guards | 12-01 | 等 CI |
+| Codex | 图鉴 TMP 行坐标和滚动视口 | — | feat/naninovel-menu-geometry | 12-01 | 在做 |
 | Codex | Rust 宴剧本语义与阅读层行同步 | — | t3/utage-script-semantics | 11-30 | 在做 |
 | Codex | 07th 剧本行分类与同步 | — | t3/07th-script-semantics | 11-30 | 在做 |
 | Codex | Naninovel 剧本命令及选项同步 | — | t3/naninovel-script-semantics | 11-30 | 在做 |
