@@ -47,8 +47,8 @@
 |---|---|---|---|---|---|
 | Codex | fontprobe Direct2D DrawText self-test | - | fix/fontprobe-drawtext-replay | 12-01 | CI diagnosis |
 | Codex | SiglusEngine 剧本指令、角色与选项同步 | — | feat/siglus-script-semantics | 12-01 | 等审 #1605 |
-| Codex | TyranoScript 日文剧本与翻译轨的指令语义 | — | feat/tyrano-script-semantics | 12-01 | 在做 |
-| Codex | RenPy 日文剧本与翻译轨的指令语义 | — | feat/renpy-script-semantics | 12-01 | 在做 |
+| Codex | TyranoScript 日文剧本与翻译轨的指令语义 | — | feat/tyrano-script-semantics | 12-01 | 等审 #1612 |
+| Codex | RenPy 日文剧本与翻译轨的指令语义 | — | feat/renpy-script-semantics | 12-01 | 等审 #1613 |
 | Codex | BGI 剧本指令语义与原有读取路径回放 | — | feat/bgi-script-semantics | 12-01 | 等审 #1606 |
 | Codex | QLIE 剧本指令语义与原有读取路径回放 | — | feat/qlie-script-semantics | 12-01 | 等审 #1607 |
 | Codex | Majiro 剧本指令语义与原有读取路径回放 | — | feat/majiro-script-semantics | 12-01 | 等审 #1608 |
