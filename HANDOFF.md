@@ -45,6 +45,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | fontprobe Direct2D DrawText self-test | - | fix/fontprobe-drawtext-replay | 12-01 | CI diagnosis |
 | Codex | SiglusEngine 剧本指令、角色与选项同步 | — | feat/siglus-script-semantics | 12-01 | 等审 #1605 |
 | Codex | BGI 剧本指令语义与原有读取路径回放 | — | feat/bgi-script-semantics | 12-01 | 在做 |
 | Codex | QLIE 剧本指令语义与原有读取路径回放 | — | feat/qlie-script-semantics | 12-01 | 在做 |
