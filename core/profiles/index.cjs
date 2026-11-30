@@ -108,7 +108,7 @@ function profileFor(input={}){input=input||{};const hit=findGame(input);const ga
   let s=clone(DEFAULTS);const layers=['core'],rejected=[];if(eng){s=merge(s,clone(eng.settings||{}));layers.push('engine');}
  // A Unity library entry can have a more specific scenario engine.
  if((!engine||engine==='unity')&&input.exe){
-  for(const id of ['utage','higurashi']){
+  for(const id of ['utage','higurashi','naninovel']){
    const framework=loadEngine(id);
    if(framework.matches(input.exe)){s=merge(s,framework.settings);layers.push(id);break;}
   }
