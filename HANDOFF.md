@@ -45,6 +45,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | Alt+T 手动校准：跟踪正文时仍可测量当前句的宽度、行距和字号 | — | fix/manual-calibration-following | 11-30 | 在做 |
 | Codex | 游戏动画卡顿：排查 Unity 游戏进程 CPU 与 D3D11 绘制探针 | — | t3/investigate-game-cpu-stutter | 11-30 | 在做 |
 | Codex | Ren'Py 选项旁缺少译文；排查陰キャラブコメ インシツマシマシ（孤僻爱情喜剧）开场注意图 | #715 | fix/renpy-screen-choices | 11-30 | 在做 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）测试包：钩子连接失败时结束探测、恢复校准操作并记录失败原因 | — | t3/naninovel-calibration-stream | 11-30 | PR #1540，本地回放通过，待 CI 和实机日志 |
