@@ -115,4 +115,5 @@
 | sugar787878 · Codex | 文库 Bangumi 连接与公开书目缓存 | — | fix/novel-bangumi-connectivity | 11-30 | 等 CI |
 | Codex | 阅读统计分词测试解除真实时间预算 | — | fix/learning-insights-batch-clock | 12-01 | 等 CI（PR #1597） |
 | Codex | 游戏库刷新关闭时等待后台扫描、清理测试目录 | — | fix/library-refresh-shutdown | 12-01 | 等 CI（PR #1609） |
+| Codex | 无头 Edge 已退出却报告退出超时 | — | fix/cardinal-observe-process-exit | 12-01 | 在做 |
 
