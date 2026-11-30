@@ -45,6 +45,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | fontdot read/scan lock contention replay | - | fix/fontdot-read-lock-replay | 12-01 | CI diagnosis |
 | Codex | fontprobe Direct2D DrawText self-test | - | fix/fontprobe-drawtext-replay | 12-01 | CI diagnosis |
 | Codex | SiglusEngine 剧本指令、角色与选项同步 | — | feat/siglus-script-semantics | 12-01 | 等审 #1605 |
 | Codex | TyranoScript 日文剧本与翻译轨的指令语义 | — | feat/tyrano-script-semantics | 12-01 | 等审 #1612 |
