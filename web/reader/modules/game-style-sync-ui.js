@@ -4,7 +4,7 @@
   return;}
  const b=window.__megulitChinese;if(b.gameStyleStatus)return;
  const tools=window.MeguLitGameProfile,session=new tools.Session(),owner=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),pick=tools.pick;
- const send=m=>{try{window.__megulitTranslateRequest(JSON.stringify(m));}catch{}};
+ const send=m=>{if(m.type==='gameStyleConfirm')awaitSaveReply();try{window.__megulitTranslateRequest(JSON.stringify(m));}catch{}};
  const lex={
   zh:{saved:'使用已保存设置 · {time}',preview:'正在预览设置 · 尚未保存',unsaved:'尚未保存作品设置',unbound:'绑定游戏后可按作品保存校准设置',firstRunTitle:'「{game}」新游戏提示',firstRunCount:'本作第 {n}/5 次启动时显示 · 可在设置「阅读记录」里关闭',
    firstRun:'请先从标题画面开一个新存档（Start / New Game），随意推进几句对话，让 MeguLit 自动捕捉文本并同步内嵌。捕捉结果会自动保存到这部作品的设置里，以后启动就不用再这样做了，直接读档也能自动内嵌',gotIt:'知道了',unknown:'当前作品',cancel:'取消修改目前的新设置',
@@ -14,7 +14,7 @@
    timeout:'测量超时，已恢复阅读，可重试',unavailable:'校准组件不可用，仍可手动调整并保存',autoGaveUp:'自动校准未完成，可手动校准或直接调整',retrying:'本次校准未完成，已恢复阅读，可手动调整或重试',measured:'测量结果已预览，尚未保存',applied:'校准结果已应用',cancelled:'已恢复修改前的设置',aligning:'正在对齐文字位置…',
    positionReady:'已按当前句调整固定位置',noSource:'本作品尚无引擎坐标，仍可校准固定位置或拖动文本框',needMap:'本作品坐标已收到，校准后会自动跟随',following:'正在跟随本作品的引擎坐标',ready:'本作品的坐标映射已校准',hint:'当前句可测时直接校准字号、字距、行距、颜色和位置；纵向两色渐变为估测，字体可选游戏文件或系统字体',
    notSaved:'预览不会覆盖已保存设置，确认后请保存',importText:'文字外观导入',importPosition:'位置与换行导入',importPick:'选择本机已保存的作品…',importSave:'保存',importNone:'本机还没有其他已保存的作品',importPreview:'已导入「{source}」的{part}供预览，保存只写入当前作品，取消可恢复',
-   partText:'文字外观',partPosition:'位置与换行',importMissing:'没有找到该作品的设置'},
+   partText:'文字外观',partPosition:'位置与换行',importMissing:'没有找到该作品的设置',saveUnconfirmed:'未收到保存结果，新设置仍在预览，可重试'},
   en:{saved:'Saved settings · {time}',preview:'Previewing unsaved settings',unsaved:'No saved settings for this game',unbound:'Bind a game to save its calibration',
    firstRunTitle:'New-game tip for {game}',firstRunCount:'Shown at launch {n} of 5 for this game · turn it off under Settings › Reading records',firstRun:'Start a new save from the title screen (Start / New Game) and advance a few lines so MeguLit can capture the text and sync the embedding. The result is saved to this game\u2019s settings automatically: next time you can simply load a save and embedding works right away',
    gotIt:'Got it',unknown:'this game',cancel:'Discard the current changes',save:'Save settings for this game',saving:'Saving…',failed:'Save failed; the new settings remain a preview. Retry',
@@ -30,7 +30,7 @@
    hint:'Measures size, character/line spacing, colour and position from a visible line. Vertical two-colour gradients are estimated; choose a game or system font',
    notSaved:'Preview does not replace saved settings. Save when ready',importText:'Import text appearance',importPosition:'Import position and wrapping',importPick:'Choose a saved work on this PC…',
    importSave:'Save',importNone:'No other saved works on this PC yet',importPreview:'Previewing {part} imported from “{source}”. Saving writes only the current work; Cancel restores',
-   partText:'text appearance',partPosition:'position and wrapping',importMissing:'Settings for that work were not found'},
+   partText:'text appearance',partPosition:'position and wrapping',importMissing:'Settings for that work were not found',saveUnconfirmed:'Save confirmation did not arrive. The preview is still available. Retry'},
   ja:{saved:'保存済みの設定を使用中 · {time}',preview:'設定をプレビュー中・未保存',unsaved:'作品設定は未保存です',unbound:'ゲームを連携すると作品別に調整を保存できます',firstRunTitle:'「{game}」ニューゲームの案内',firstRunCount:'この作品の起動 {n}/5 回目に表示 · 設定の「読書記録」でオフにできます',
    firstRun:'まずタイトル画面から新しいセーブ（Start / New Game）を始めて、会話を何行か進めてください。MeguLit がテキストを自動で取得して埋め込みを合わせます。結果はこの作品の設定に自動で保存されるので、次回からはセーブをロードするだけで自動的に埋め込まれます',gotIt:'わかった',
    unknown:'この作品',cancel:'現在の変更を取り消す',save:'この作品の設定を保存',saving:'保存中…',failed:'保存に失敗しました。プレビューは保持しています。再試行できます',history:'設定履歴（最近7回の保存）',empty:'保存履歴はありません',current:'現在の保存設定',
@@ -40,7 +40,7 @@
    autoGaveUp:'自動調整は完了しませんでした。手動で調整するか、直接動かしてください',retrying:'調整は未完了です。表示を復元しました。再試行か手動調整を行えます',measured:'測定結果をプレビュー中・未保存',applied:'調整結果を適用しました',cancelled:'変更前の設定に戻しました',aligning:'文字位置を調整中…',positionReady:'現在の文から固定位置を調整しました',
    noSource:'この作品のエンジン座標は未対応です。固定位置の調整やドラッグは可能です',needMap:'この作品の座標を受信しました。調整すると自動で追従します',following:'この作品のエンジン座標に追従中',ready:'この作品の座標を調整済みです',hint:'表示中の文からサイズ・字間・行間・色・位置を調整します。縦2色のグラデーションは推定です。ゲームまたはシステムフォントを選択できます',
    notSaved:'プレビューは保存済みの設定を上書きしません。確認後に保存してください',importText:'文字の外観をインポート',importPosition:'位置と折り返しをインポート',importPick:'この PC に保存済みの作品を選択…',importSave:'保存',importNone:'ほかに保存済みの作品はまだありません',
-   importPreview:'「{source}」の{part}をプレビュー中です。保存は現在の作品だけに書き込み、取り消しで元に戻します',partText:'文字の外観',partPosition:'位置と折り返し',importMissing:'その作品の設定が見つかりません'}
+   importPreview:'「{source}」の{part}をプレビュー中です。保存は現在の作品だけに書き込み、取り消しで元に戻します',partText:'文字の外観',partPosition:'位置と折り返し',importMissing:'その作品の設定が見つかりません',saveUnconfirmed:'保存結果を受信できませんでした。プレビューは保持しています。再試行できます'}
  };
  const lang=()=>{const l=window.__megulitI18n?.get?.()||'zh';return l.startsWith('ja')?'ja':l.startsWith('en')?'en':'zh';};
  const t=(key,extra={})=>{let s=lex[lang()][key]||lex.zh[key]||key;for(const [k,v]of Object.entries({game:session.name||lex[lang()].unknown,...extra}))s=s.replaceAll('{'+k+'}',
@@ -117,8 +117,11 @@
   const ax=p.x*cw/100+(inkLeft-rx)*dpr,ay=p.y*ch/100+(inkTop-ry)*dpr,dx=target.inkLeft-ax,dy=target.inkTop-ay;
   if(Math.abs(dx)<2&&Math.abs(dy)<2)return true;
   b.applyGalPreferences({x:clamp(p.x+dx*100/cw,0,95),y:clamp(p.y+dy*100/ch,0,95)},{preview:true});return 'again';}
- function runCorrection(target,done){let tries=0,passes=0;clearInterval(correctionTimer);const timer=setInterval(()=>{const r=correct(target);if(r===true||r==='again'&&++passes>=3||++tries>=6){
-  clearInterval(timer);done?.(r===true);}},120);correctionTimer=timer;return timer;}
+ function runCorrection(target,done){let tries=0,passes=0;clearInterval(correctionTimer);const timer=setInterval(()=>{
+  let r=false;
+  try{r=correct(target);}catch{ /* The line or its WebView can disappear while measuring. */ }
+  if(r===true||r==='again'&&++passes>=3||++tries>=6){clearInterval(timer);done?.(r===true);}
+ },120);correctionTimer=timer;return timer;}
 
  /* the one way a measured first ink (client device px: inkLeft/inkTop, client width/height) lands on the reader: box x/y, or the
     game's anchored offset while the line sits on engine places; resolves true once our first ink is within 2 px */
@@ -127,6 +130,13 @@
   send({type:'gameStyleCancel',key:session.key,owner});}
  b.gameProfileKey=()=>session.key;
  b.gameStyleCommitReady=()=>!saving&&!aligning;
+ function clearSave(){clearTimeout(saving?.timer);saving=null;}
+ function awaitSaveReply(){
+  const {id,key}=saving;
+  saving.timer=setTimeout(()=>{
+   if(saving?.id===id)b.gameStyleStatus({gameStyleState:'saveFailed',gameStyleKey:key,gameStyleSaveId:id,gameStyleSaveUnconfirmed:true});
+  },10000);
+ }
  function save(prefs=b.galPreferences(),savePrompt=false){
   if(!session.key||saving||aligning){message=!session.key?t('unbound'):t('aligning');paint();return false;}
   const id=owner+':'+(++saveSerial),snapshot=pick(prefs),map=getMap();saving={id,prefs:snapshot,map,key:session.key};
@@ -204,11 +214,11 @@
     const p={...pick(b.galPreferences()),...(tools.followFont?tools.followFont(m.gameStyleEffectivePrefs):m.gameStyleEffectivePrefs)};session.load(m.gameStyleKey,m.gameStyleGameName,p,m.gameStylePositionMap,m.gameStyleSavedAt||Math.max(m.gameStyleTextSavedAt||0,
      m.gameStylePositionSavedAt||0),m.gameStyleHistory||[]);apply(p,m.gameStylePositionMap||null,false);message='';}
   }else if(m.gameStyleState==='saved'){
-   if(saving&&m.gameStyleSaveId&&m.gameStyleSaveId!==saving.id)return;
+   if(saving?m.gameStyleSaveId!==saving.id:typeof m.gameStyleSaveId==='string'&&m.gameStyleSaveId.startsWith(owner+':'))return;
    const prefs={...pick(b.galPreferences()),...tools.followFont(m.gameStyleEffectivePrefs||m.gameStyleProfile||saving?.prefs||values())},map=m.gameStylePositionMap===undefined?saving?.map||getMap():m.gameStylePositionMap;
    if(saving)storeUndo(session.key,m.gameStyleSavedAt);
-   session.saved(m.gameStyleKey||session.key,prefs,map,m.gameStyleSavedAt,m.gameStyleHistory||[]);saving=null;apply(prefs,map,false);message='';
-  }else if(m.gameStyleState==='saveFailed'){if(saving&&m.gameStyleSaveId&&m.gameStyleSaveId!==saving.id)return;saving=null;message=t('failed');}
+   session.saved(m.gameStyleKey||session.key,prefs,map,m.gameStyleSavedAt,m.gameStyleHistory||[]);clearSave();apply(prefs,map,false);message='';
+  }else if(m.gameStyleState==='saveFailed'){if((saving||m.gameStyleSaveId)&&m.gameStyleSaveId!==saving?.id)return;clearSave();message=t(m.gameStyleSaveUnconfirmed?'saveUnconfirmed':'failed');}
   else if(m.gameStyleState==='measured'&&m.gameStyle)receivedMeasurement(m);
   else if(['following','timeout','unmatched','unavailable','cancelled','autoGaveUp'].includes(m.gameStyleState))window.__megulitTextPosition?.cancelCalibration?.();
   else if(m.gameStyleState==='positionMap'&&!dirty())window.__megulitTextPosition?.setMap?.(m.gameStylePositionMap);
@@ -224,6 +234,12 @@
    state.hidden=!value;
   }
  }
+ const beforeSaveStatus=b.galStatus;
+ b.galStatus=m=>{
+  beforeSaveStatus?.(m);
+  if('processAttached' in m)paintStreamProbe();
+  if(m.type==='gameClosed'&&saving){clearSave();paint();}
+ };
  b.calibrationMenuOpened=dialog=>{if(!session.key)session.load('',session.name,values(),getMap(),0,[]);wire(dialog);buildImports(dialog);send({type:'gameStyleImportList'});
   paint();};
  // Two import groups (user, 2026-11-02): text appearance, and position/wrapping with its coordinate map. Each previews a
