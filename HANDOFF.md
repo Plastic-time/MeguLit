@@ -45,6 +45,12 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | Artemis AST 剧本语义与选项组 | — | feat/artemis-script-semantics | 12-01 | 待评审 #1587 |
+| Codex | YU-RIS 按 YSCM 指令识别正文与选项组 | — | feat/yuris-script-semantics | 12-01 | 待评审 #1591 |
+| Codex | CatSystem2 正文、选项组与双语剧本同步 | — | feat/catsystem2-script-semantics | 12-01 | 待评审 #1595 |
+| Codex | NScripter 剧本正文、选项组与注音 | — | feat/nscripter-script-semantics | 12-01 | 待评审 #1596 |
+| Codex | RealLive 按剧本指令同步正文、样式与选择组 | — | feat/reallive-script-semantics | 12-01 | 待评审 #1598 |
+| Codex | CMVS 真实消息调用接入统一剧本行模型 | — | feat/cmvs-semantics-yuris | 12-01 | 待评审 #1603 |
 | Codex | 修复自动取帧取消与持续退避，核对手动校准 | — | fix/reader-capture-retry | 11-30 | 在做 |
 | Codex | Unity TMP 正文位置与当前句彩字校准 | — | fix/tmp-current-calibration | 11-30 | 回放 |
 | Codex | 前台事件与 tick 恢复守卫回放 | #1580 | test/foreground-restore-guards | 12-01 | 等 CI |
