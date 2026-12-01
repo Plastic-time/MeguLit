@@ -16,6 +16,7 @@ const settingNames = {
  'source.speakerColors':'角色颜色',
  'source.formLabels':'读取表单中的可见标签',
  'source.scriptNameLines':'按剧本分出姓名框文字',
+ 'source.scriptWholeBox':'按剧本整框读取多行台词',
  'source.artemisQuoteSpans':'Artemis 跨片段引号台词合并',
  'source.autoSelectSkip':'不自动选为台词的文本流',
  'source.keepStream':'选中后不再换走的台词文本流',

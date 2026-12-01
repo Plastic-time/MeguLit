@@ -16,6 +16,7 @@ const DOMAINS={
  'source.speakerColors':{bool:true},
  'source.formLabels':{bool:true,layer:'game'},
  'source.scriptNameLines':{bool:true,layer:'game'},
+ 'source.scriptWholeBox':{bool:true,layer:'game'},
  'source.artemisQuoteSpans':{bool:true,layer:'version'},
  'source.autoSelectSkip':{regexList:{max:16,chars:100},layer:'version'},
  'source.uiTextRoute':{enum:[null,'naninovel'],layer:'game'},

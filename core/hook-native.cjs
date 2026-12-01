@@ -845,7 +845,11 @@ class HookNative{
    }
    if(!this.skipKey){
     this.unityBox??=new unity.UnityBox(()=>this.now(),(line,p)=>this.source({...p.m,text:line,unityBoxed:true},p.name));
-    this.unityBox.feed(code,box,{m,name});return;
+    /* 2026-12-01 制服カノジョ3（制服女友3）: 「メイクもばっちり！\n　とびきりの…」 and 「彼女たちは…発信する、\n『制服カノジョプロジェクト』の…」 are one script line each,
+       but the second row starts with 　 or 『 and the box kept only it. A box the bound script holds whole (the name box taken off above)
+       is that line (source.scriptWholeBox, the Utage engine layer) */
+    const whole=this.profile?.source?.scriptWholeBox===true&&!!this.scriptSync&&box.includes('\n')&&require('./script-line-sync.cjs').isBody(this.scriptSync.find(box)?.row);
+    this.unityBox.feed(code,box,{m,name},whole);return;
    }
   }
   /* 2026-11-14 (ダストマニア・グロテスク, Chinese patch): Shift-JIS read as GBK (or any Japanese read with the wrong code page:
