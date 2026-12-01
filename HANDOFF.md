@@ -46,6 +46,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）启动未响应：图鉴类查询双重脱离 il2cpp 线程 | — | t3/fix-manosaba-admin-hang | 12-01 | #1636 等 CI |
 | Codex | 适配组件包本地验签、启动快照与回滚 | — | t3/adapt-component-hot-update | 12-01 | #1629 等 CI 和评审 |
 | Codex | 官网首页与子页空闲 CPU、动效及资源按需加载 | — | t3/website-performance-optimization | 12-01 | #1627 等 CI 和评审 |
 | Codex | 完整更新并发、占用文件和失败提示 | — | fix/update-held-files | 12-01 | 在做 |
