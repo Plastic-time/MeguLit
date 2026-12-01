@@ -86,6 +86,8 @@
 | Claude | 制服カノジョ3（制服女友3）注音译文跟角色色、分角色列出说话人 | — | t3/seifuku3-reader-speaker-fixes | 12-01 | 等 CI #1632 |
 | Claude | 制服カノジョ3（制服女友3）姓名框文字粘在台词后 | — | t3/seifuku3-name-glued | 12-01 | 等 CI #1634 |
 | Claude | 制服カノジョ3（制服女友3）两行台词只读到第二行 | — | t3/seifuku3-two-line | 12-01 | 等 CI #1635 |
+| Claude | 星空鉄道とシロの旅（星空列车与白的旅行）宴标签 <dash=2> 漏进阅读层和译文 | — | t3/utage-dash-tag-reader-fix | 12-01 | 在做 |
+| Claude | 星空鉄道とシロの旅（星空列车与白的旅行）两行译文超出游戏窗口下沿 | — | t3/hoshizora-translation-overflow | 12-01 | 在做 |
 | Codex | 游戏过场、指针与输入法同时卡顿的性能对照诊断 | — | t3/gpu-dwm-perf-diagnostics | 12-01 | #1589 已完成标题菜单六组实测与 OP 对照，修复 GPU 探针读取写合并缓冲区的阻塞，待审 |
 | Codex | 选项静止期间停止重复 OCR 定位 | — | fix/choices-on-change | 11-30 | 回放 |
 | Codex | Naninovel 选项按按钮字形定位注音和翻译 | — | t3/naninovel-choice-positioning | 11-30 | 等评审 |
