@@ -131,7 +131,7 @@ class UnityTextPath{
   for(const item of items)if(JSON.stringify(item)!==JSON.stringify(old.get(item.id)))this.onForm(item);
   this.formItems=next;
  }
- line(l){if(this.stopped)return;
+ line(l){if(this.stopped)return;if(l.startsWith('ToMe_'))this.pluginResponded=true;
   if(this.form&&l.startsWith('ToMe_UNITY form\t')){this.updateForm(l.slice('ToMe_UNITY form\t'.length));return;}
   if(this.il2cpp){this.il2cpp.accept(l);this.push();return;}if(this.kemco?.accept(l))return;if(l.startsWith('ToMe_UNITY status ')){
    if(this.legacyDialogue&&this.canary&&l==='ToMe_UNITY status legacy TextArea hide=1'&&!this.legacyAlive){
@@ -173,7 +173,7 @@ class UnityTextPath{
   },require('./text-paths.cjs').SAFE_AFTER);
   this.formStartupTimer.unref?.();
  }
- exited(code){if(this.canary&&this.armed)this.canary.exited('unity',code);}
+ exited(code){if(code!==0&&!this.stopped&&!this.pluginResponded)this.onStartupFailure?.();if(this.canary&&this.armed)this.canary.exited('unity',code);}
  stop(){
   if(this.stopping)return this.stopping;let resolve,reject;this.stopping=new Promise((ok,no)=>{resolve=ok;reject=no;});const pending=this.stopping;pending.catch(()=>{if(this.stopping===pending)this.stopping=null;});
   clearTimeout(this.formStartupTimer);this.updateForm('off');this.stopped=true;this.il2cpp?.stop();clearInterval(this.sourceTimer);clearTimeout(this.legacyAlive);this.sourceCleanup?.();this.kemco.configure(false);this.on=false;this.drawCfg={roles:false,embed:false,zh:false};this.embeds.clear();
