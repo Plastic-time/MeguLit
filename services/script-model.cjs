@@ -7,6 +7,7 @@ const components = require('./adapt-components.cjs');
 
 function backend(exe, engine, scope = components.moduleScope(null)) {
   if (['kirikiri','artemis','yuris','cmvs','nscripter','reallive'].includes(engine)) return engine;
+  if (engine==='siglus') return 'siglus-pck';
   return require('../core/profiles/index.cjs').unityFramework(exe, id=>scope.requireAdapt('core/profiles/engines/'+id+'.cjs')) || null;
 }
 

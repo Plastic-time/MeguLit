@@ -14,6 +14,7 @@ pub mod kirikiri;
 pub mod model;
 pub mod nscripter;
 pub mod reallive;
+pub mod siglus;
 pub mod sync;
 pub mod text;
 pub mod yuris;
