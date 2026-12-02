@@ -15,6 +15,7 @@ mod frame;
 pub mod kirikiri;
 pub mod model;
 pub mod nscripter;
+pub mod qlie;
 pub mod reallive;
 pub mod siglus;
 pub mod sync;
