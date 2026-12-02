@@ -42,6 +42,7 @@ fn parse(engine: &str, input: &str, output: &str) -> Result<(), Box<dyn std::err
         "qlie" => megulit_engine::framed_scenes(input,megulit_engine::qlie::scene)?,
         "renpy" => megulit_engine::renpy::parse(BufReader::new(std::fs::File::open(input)?))?,
         "reallive" => megulit_engine::reallive::parse(BufReader::new(std::fs::File::open(input)?))?,
+        "malie" => megulit_engine::framed_scenes(input,megulit_engine::malie::scene)?,
         "siglus" => megulit_engine::siglus::parse(BufReader::new(std::fs::File::open(input)?))?,
         "yuris" => megulit_engine::yuris::parse(BufReader::new(std::fs::File::open(input)?))?,
         "tyrano" => megulit_engine::tyrano::parse(BufReader::new(std::fs::File::open(input)?))?,

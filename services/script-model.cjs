@@ -15,6 +15,7 @@ function backend(exe, engine, scope = components.moduleScope(null)) {
   if (engine==='advhd') return engine;
   if (engine==='siglus') return 'siglus-pck';
   if (engine==='qlie') return engine;
+  if (engine==='malie') return engine;
   if (engine==='tyrano') return engine;
   return require('../core/profiles/index.cjs').unityFramework(exe, id=>scope.requireAdapt('core/profiles/engines/'+id+'.cjs')) || null;
 }

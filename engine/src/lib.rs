@@ -23,6 +23,7 @@ pub mod qlie;
 pub mod renpy;
 pub mod reallive;
 pub mod siglus;
+pub mod malie;
 pub mod sync;
 pub mod text;
 pub mod tyrano;
