@@ -117,8 +117,9 @@ function scenes(dir,{original=false}={}){const out=new Map();
  return [...out.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 /* a Tyrano game: its scenario sits next to the engine (tyrano/ folder, or tyrano/*.js inside the container) */
+const looseMarkers=root=>['tyrano.base.js','libs'].map(name=>path.join(root,'tyrano',name));
 function isTyrano(dir){for(const c of containers(dir)){
-  if(c.kind==='loose'){if(fs.existsSync(path.join(c.root,'tyrano','tyrano.base.js'))||fs.existsSync(path.join(c.root,'tyrano','libs')))return true;continue;}
+  if(c.kind==='loose'){if(looseMarkers(c.root).some(f=>fs.existsSync(f)))return true;continue;}
   if(tyranoArchive(archiveList(c)))return true;}
  return false;}
 const engine={
@@ -128,4 +129,32 @@ const engine={
  sources:dir=>containers(dir).map(c=>c.file||path.join(c.root,'data','scenario')),
  parse,test:n=>/\.ks$/i.test(n),
 };
-module.exports={engine,parse,asarList,zipList,zipRead,containers,isTyrano,isTyranoAsar,scenes,legacyExeBundles};
+const bridge=require('./rust-reader.cjs');
+const LANG=/(?:^|\/)data\/others\/lang\/([^/]+\.json)$/i;
+function semanticSources(dir,root){
+ const files=[bridge.executable(root)];
+ for(const c of containers(dir)){
+  if(c.file)files.push(c.file);
+  else files.push(...looseMarkers(c.root),...walk(path.join(c.root,'data','scenario'),4),...kit.files(path.join(c.root,'data','others','lang'),{name:/\.json$/i}));
+ }
+ return files;
+}
+function semanticScenes(dir,root){
+ if(!isTyrano(dir))return [];
+ const inputs=scenes(dir),maps=new Map();
+ for(const c of containers(dir)){
+  if(c.kind==='loose'){
+   for(const f of kit.files(path.join(c.root,'data','others','lang'),{name:/\.json$/i})){
+    const name='@lang/'+path.basename(f);maps.set(name,{name,read:()=>fs.readFileSync(f)});
+   }
+  }else{
+   for(const e of archiveList(c)||[]){
+    const m=LANG.exec(e.name.replaceAll('\\','/'));if(!m||e.encrypted)continue;
+    const name='@lang/'+m[1];
+    if(!maps.has(name))maps.set(name,{name,read:c.kind==='asar'?()=>readAt(c.file,e.offset,e.size):()=>zipRead(c.file,e)});
+   }
+  }
+ }
+ return bridge.framed(root,'tyrano',[...maps.values(),...inputs]);
+}
+module.exports={semanticSources,semanticScenes,engine,parse,asarList,zipList,zipRead,containers,isTyrano,isTyranoAsar,scenes,legacyExeBundles};

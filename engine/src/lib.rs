@@ -22,6 +22,7 @@ pub mod reallive;
 pub mod siglus;
 pub mod sync;
 pub mod text;
+pub mod tyrano;
 pub mod yuris;
 
 pub use model::{Choice, ChoiceOption, Extraction, Line, Script, Stats};
