@@ -11,6 +11,7 @@ function backend(exe, engine, scope = components.moduleScope(null)) {
   if (engine==='catsystem2') return engine;
   if (['kirikiri','artemis','yuris','cmvs','nscripter','reallive','bgi'].includes(engine)) return engine;
   if (engine==='softpal') return engine;
+  if (engine==='advhd') return engine;
   if (engine==='siglus') return 'siglus-pck';
   if (engine==='qlie') return engine;
   if (engine==='tyrano') return engine;

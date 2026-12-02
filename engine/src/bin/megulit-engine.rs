@@ -36,6 +36,7 @@ fn parse(engine: &str, input: &str, output: &str) -> Result<(), Box<dyn std::err
         "bgi" => megulit_engine::framed_scenes(input,megulit_engine::bgi::scene)?,
         "cmvs" => megulit_engine::cmvs::parse(BufReader::new(std::fs::File::open(input)?))?,
         "softpal" => megulit_engine::framed_scenes(input,megulit_engine::softpal::scene)?,
+        "advhd" => megulit_engine::framed_scenes(input,megulit_engine::advhd::scene)?,
         "nscripter" => megulit_engine::nscripter::parse(BufReader::new(std::fs::File::open(input)?))?,
         "qlie" => megulit_engine::framed_scenes(input,megulit_engine::qlie::scene)?,
         "renpy" => megulit_engine::renpy::parse(BufReader::new(std::fs::File::open(input)?))?,

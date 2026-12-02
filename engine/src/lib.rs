@@ -16,6 +16,7 @@ mod frame;
 pub mod kirikiri;
 pub mod model;
 pub mod softpal;
+pub mod advhd;
 pub mod nscripter;
 pub mod qlie;
 pub mod renpy;
