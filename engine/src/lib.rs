@@ -8,6 +8,7 @@
 //! Design: docs/megulit-engine.md.
 
 pub mod artemis;
+pub mod catsystem2;
 pub mod cmvs;
 mod frame;
 pub mod kirikiri;
