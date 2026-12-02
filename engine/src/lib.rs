@@ -9,6 +9,7 @@
 
 pub mod artemis;
 pub mod catsystem2;
+pub mod bgi;
 pub mod cmvs;
 mod frame;
 pub mod kirikiri;
@@ -115,4 +116,16 @@ pub fn extract(dir: &Path) -> Result<Extraction> {
         Some((_, b)) => b.extract(dir),
         None => Err(Error::new("NO_BACKEND", "no backend recognises this folder")),
     }
+}
+
+/// Parse successive (scene name, uncompressed bytes) fields from the archive reader.
+pub fn framed_scenes(input: &str, parse: fn(&str, &[u8])->Option<Script>) -> std::result::Result<Vec<Script>,Box<dyn std::error::Error>> {
+    use std::io::{BufRead,BufReader};
+    let mut input=BufReader::new(std::fs::File::open(input)?);
+    let mut scripts=Vec::new();
+    while !input.fill_buf()?.is_empty() {
+        let name=String::from_utf8(frame::read(&mut input)?)?;
+        if let Some(scene)=parse(&name,&frame::read(&mut input)?) {scripts.push(scene);}
+    }
+    Ok(scripts)
 }

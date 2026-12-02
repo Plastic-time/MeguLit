@@ -32,6 +32,7 @@ fn parse(engine: &str, input: &str, output: &str) -> Result<(), Box<dyn std::err
         "catsystem2" | "catsystem2-original" => megulit_engine::catsystem2::parse(
             BufReader::new(std::fs::File::open(input)?),engine=="catsystem2-original")?,
         "catsystem2-text" => megulit_engine::catsystem2::decoded(BufReader::new(std::fs::File::open(input)?))?,
+        "bgi" => megulit_engine::framed_scenes(input,megulit_engine::bgi::scene)?,
         "cmvs" => megulit_engine::cmvs::parse(BufReader::new(std::fs::File::open(input)?))?,
         "nscripter" => megulit_engine::nscripter::parse(BufReader::new(std::fs::File::open(input)?))?,
         "reallive" => megulit_engine::reallive::parse(BufReader::new(std::fs::File::open(input)?))?,
