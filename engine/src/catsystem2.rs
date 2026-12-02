@@ -201,7 +201,7 @@ fn scene(name: String, ja: &[Record<'_>], patch: &[Record<'_>], physical: bool) 
         }
         if !options.is_empty() {
             script.choices.push(Choice {id:format!("{}#{at}/choices",script.name),
-                after:positions.partition_point(|p|p<at) as i64-1, options});
+                after:positions.partition_point(|p|p<at) as i64-1, options,..Default::default()});
         }
     }
     script

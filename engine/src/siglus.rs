@@ -228,7 +228,7 @@ fn parse_scene(name:String,scene:&Scene,settings:&Settings,colors:&HashMap<i32,S
                         let flag=word(code,call.end)?;
                         if let Some(options)=scene.source_line(flag).and_then(|(n,_)| options(&call,scene,n)) {
                             script.choices.push(Choice{id:format!("{}#{flag}@{p}/choices",script.name),
-                                after:script.lines.len() as i64-1,options});
+                                after:script.lines.len() as i64-1,options,..Default::default()});
                         }
                     }
                     _=>{}

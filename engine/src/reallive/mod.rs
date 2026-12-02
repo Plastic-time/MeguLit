@@ -244,7 +244,7 @@ fn scene(name: String, bytes: &[u8], colors: &HashMap<i32, String>) -> Option<Sc
                     (0, 2, 0..=3 | 16) => {
                         message.finish(&mut script);
                         let options = cursor.select(count)?;
-                        script.choices.push(Choice { id: format!("{}#{at}", script.name), after: script.lines.len() as i64 - 1, options });
+                        script.choices.push(Choice { id: format!("{}#{at}", script.name), after: script.lines.len() as i64 - 1, options, ..Default::default() });
                     }
                     (1, 23, 0 | 1 | 7..=10) => {
                         message.finish(&mut script);

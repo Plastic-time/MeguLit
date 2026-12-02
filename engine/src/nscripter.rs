@@ -190,7 +190,7 @@ pub fn parse(input: impl Read) -> Result<Vec<Script>, Box<dyn std::error::Error>
                 "rubyoff" => st.ruby = false,
                 "select" | "selgosub" => {
                     let Some(options) = menu(args) else { return Ok(Vec::new()) };
-                    st.script.choices.push(Choice {id:pos,after:st.script.lines.len() as i64-1,options});
+                    st.script.choices.push(Choice {id:pos,after:st.script.lines.len() as i64-1,options,..Default::default()});
                 }
                 "dwave" => {
                     if let Some((channel, value)) = args.split_once(',') {

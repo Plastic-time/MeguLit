@@ -69,7 +69,7 @@ fn scene(name:&str, data:&[u8], codec:&'static Encoding, info:Analysis) -> Optio
     for (at,labels) in info.choices {
         let options:Option<Vec<_>>=labels.into_iter().map(|p|Some(ChoiceOption{text:displayed(&get(p)?)?.text,..Default::default()})).collect();
         script.choices.push(Choice{id:format!("{name}@{}/choices",at-base),
-            after:positions.partition_point(|p|*p<at) as i64-1,options:options?});
+            after:positions.partition_point(|p|*p<at) as i64-1,options:options?,..Default::default()});
     }
     Some(script)
 }
@@ -130,7 +130,7 @@ mod tests {
                 lines: vec![Line { id: "scene#42@88".into(), text: text.into(),
                     kind: Some(Kind::Narration), ..Default::default() }],
                 choices: vec![Choice { id: "scene@112/choices".into(), after: 0,
-                    options: vec![ChoiceOption { text: text.into(), ..Default::default() }] }],
+                    options: vec![ChoiceOption { text: text.into(), ..Default::default() }], ..Default::default() }],
                 ..Default::default()
             }
         }

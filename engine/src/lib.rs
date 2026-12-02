@@ -18,6 +18,7 @@ pub mod model;
 pub mod softpal;
 pub mod nscripter;
 pub mod qlie;
+pub mod renpy;
 pub mod reallive;
 pub mod siglus;
 pub mod sync;
