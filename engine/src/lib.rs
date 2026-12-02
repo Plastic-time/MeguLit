@@ -10,6 +10,7 @@
 pub mod artemis;
 pub mod majiro;
 pub mod catsystem2;
+pub mod shiinario;
 pub mod bgi;
 pub mod cmvs;
 mod frame;
