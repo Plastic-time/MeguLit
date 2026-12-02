@@ -28,6 +28,7 @@ pub mod malie;
 pub mod sync;
 pub mod text;
 pub mod tyrano;
+pub mod fvp;
 pub mod yuris;
 
 pub use model::{Choice, ChoiceOption, Extraction, Line, Script, Stats};

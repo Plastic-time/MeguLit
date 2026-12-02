@@ -18,6 +18,7 @@ function backend(exe, engine, scope = components.moduleScope(null)) {
   if (engine==='qlie') return engine;
   if (engine==='malie') return engine;
   if (engine==='tyrano') return engine;
+  if (engine==='fvp') return engine;
   return require('../core/profiles/index.cjs').unityFramework(exe, id=>scope.requireAdapt('core/profiles/engines/'+id+'.cjs')) || null;
 }
 

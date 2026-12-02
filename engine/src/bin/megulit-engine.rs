@@ -47,6 +47,7 @@ fn parse(engine: &str, input: &str, output: &str) -> Result<(), Box<dyn std::err
         "siglus" => megulit_engine::siglus::parse(BufReader::new(std::fs::File::open(input)?))?,
         "yuris" => megulit_engine::yuris::parse(BufReader::new(std::fs::File::open(input)?))?,
         "tyrano" => megulit_engine::tyrano::parse(BufReader::new(std::fs::File::open(input)?))?,
+        "fvp" => megulit_engine::framed_scenes(input,megulit_engine::fvp::scene)?,
         _ => return Err("unknown script parser".into()),
     };
     #[derive(serde::Serialize)]
