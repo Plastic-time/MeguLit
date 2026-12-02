@@ -29,6 +29,7 @@ fn parse(engine: &str, input: &str, output: &str) -> Result<(), Box<dyn std::err
     use std::io::{BufReader, BufWriter};
     let scripts = match engine {
         "majiro" => megulit_engine::framed_scenes(input,megulit_engine::majiro::scene)?,
+        "nexas" => megulit_engine::framed_scenes(input,megulit_engine::nexas::scene)?,
         "artemis" => parse_artemis(input)?,
         "catsystem2" | "catsystem2-original" => megulit_engine::catsystem2::parse(
             BufReader::new(std::fs::File::open(input)?),engine=="catsystem2-original")?,

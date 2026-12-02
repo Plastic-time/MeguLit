@@ -9,6 +9,7 @@
 
 pub mod artemis;
 pub mod majiro;
+pub mod nexas;
 pub mod catsystem2;
 pub mod shiinario;
 pub mod bgi;

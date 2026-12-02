@@ -8,6 +8,7 @@ const components = require('./adapt-components.cjs');
 function backend(exe, engine, scope = components.moduleScope(null)) {
   if (engine==='renpy') return engine;
   if (engine==='majiro') return engine;
+  if (engine==='nexas') return engine;
   if (engine==='catsystem2') return engine;
   if (engine==='shiinario') return engine;
   if (['kirikiri','artemis','yuris','cmvs','nscripter','reallive','bgi'].includes(engine)) return engine;
