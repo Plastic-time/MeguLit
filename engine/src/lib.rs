@@ -14,6 +14,7 @@ pub mod cmvs;
 mod frame;
 pub mod kirikiri;
 pub mod model;
+pub mod softpal;
 pub mod nscripter;
 pub mod qlie;
 pub mod reallive;
