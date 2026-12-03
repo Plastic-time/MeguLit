@@ -42,8 +42,8 @@
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | 魚魚棟 · Claude | 「校准当前句」日志带上 WGC 截图助手各阶段耗时（ひぐらしのなく頃に奉 綿流し編 偶发未完成的诊断） | — | t3/calibration-capture-stages | 12-03 | 等 CI #1703 |
-| 魚魚棟 · Claude | 星空鉄道とシロの旅（星空列车与白的旅行）新游戏第一句原文没隐藏：流被选中后补藏首句的文字组件（钩子 DLL） | — | t3/first-line-ui-hide | 12-03 | 在做 |
-| 魚魚棟 · Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）新游戏第一句原文没隐藏：版本 Seed 登记剧情调用点，桥接预先开启并预选该流 | — | t3/first-line-dialogue-sites | 12-03 | 在做 |
+| 魚魚棟 · Claude | 星空鉄道とシロの旅（星空列车与白的旅行）新游戏第一句原文没隐藏：流被选中后补藏首句的文字组件（钩子 DLL） | — | t3/first-line-ui-hide | 12-03 | 等 CI #1705 |
+| 魚魚棟 · Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）新游戏第一句原文没隐藏：版本 Seed 登记剧情调用点，桥接预先开启并预选该流 | — | t3/first-line-dialogue-sites | 12-03 | 等 CI #1708 |
 | Codex | CI 偶发失败：游戏库刷新、Anki 冷启动、服务超时、转区注册路径、详情释放、CDP 导航、语法与硬件探测 | — | t3/fix-flaky-ci-tests、test/ci-request-deadlines、test/ci-grammar-matching-budget、test/ci-detail-button-dataset、test/ci-edge-navigation-ready、test/ci-anki-window-events、fix/ci-windows-probe-ready | 12-03 | 等 CI #1695、#1696、#1697、#1698、#1699、#1700、#1701 |
 | 魚魚棟 · Claude | 新作品开场第一句原文没隐藏：Unity 游戏的自动校准读不到当前画面却暂停隐藏（魔法少女ノ魔女裁判、星空鉄道とシロの旅） | — | t3/first-line-hide-unity | 12-03 | 等 CI #1687 |
 | 魚魚棟 · Claude | 隐藏原文时「校准当前句」要先推进一句、等待期间原文和阅读层重叠（ひぐらしのなく頃に奉 綿流し編） | — | t3/calibrate-current-line-hidden | 12-03 | 等 CI #1688 |
