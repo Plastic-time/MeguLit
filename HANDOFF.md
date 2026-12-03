@@ -22,6 +22,7 @@
 
 | 游戏 | VNDB | 发行版 | 引擎 | 状态 | 谁 | PR / seed |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 新手引导和 Alt+T 菜单落到游戏所在显示器外（双屏/多显示器）：卡片、跳过教程、菜单都放进游戏显示器工作区，跳过教程居中放大 | #1649 | t3/onboarding-display-bounds | 12-03 | 在做 |
 | 千恋＊万花 | v19073 | 待补 | KiriKiri | verified | 魚魚棟 | kirikiri/senren-banka |
 | ファタモルガーナの館 | v12402 | 待补 | KiriKiri | owner-ok | 魚魚棟 | kirikiri/fata-morgana |
 | 死に逝く君、館に芽吹く憎悪 | v19233 | 汉化硬盘版 | KiriKiri | read | 魚魚棟 | kirikiri/shiniyuku-kimi |
