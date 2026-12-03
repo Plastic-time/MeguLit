@@ -144,6 +144,8 @@ class Runtime {
   return {ready:!!this.readerReady&&alive&&hotkey===true,hotkey,game,...(game&&gameId&&native?.hooks?.pid===pid&&native.hooks.state.processAttached?{attachedGameId:gameId}:{}),hookPermission,permissionInReader:!!hookPermission&&this.readerReady===true&&alive&&native?.state?.bound===true&&native.state.coverEnabled!==false,error:this.readerError||(this.readerReady&&alive&&hotkey===false?'READER_HOTKEY_IN_USE':''),phase:this.readerPhase||'not-started'};}
  async call(request){
   if(this.stopped)throw Error('RUNTIME_STOPPED');const config=this.config();
+  /* 文库、漫画、日报里的点读宿主：和游戏阅读层同一套查词处理，没有游戏，「仅文库」时照常可用（services/library-reader.cjs） */
+  if(request.scope==='library'&&['reader_message','reader_invoke'].includes(request.action)){const host=this.libraryReader??=new(require('./library-reader.cjs').LibraryReader)(this);return request.action==='reader_message'?host.message(request.message,request.context):host.reader.invoke(request.command,request.args);}
   if(this.libraryOnly()&&['reader_attach','reader_message','reader_invoke'].includes(request.action))return {libraryOnly:true,attached:false,replies:[]};
   switch(request.action){
 case 'library_scan':{this.libraryScans??=new(require('./library-scan.cjs').LibraryScans)(async(options,state)=>{
