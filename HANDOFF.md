@@ -44,7 +44,7 @@
 | 魚魚棟 · Claude | 新作品开场第一句原文没隐藏：Unity 游戏的自动校准读不到当前画面却暂停隐藏（魔法少女ノ魔女裁判、星空鉄道とシロの旅） | — | t3/first-line-hide-unity | 12-03 | 等 CI #1687 |
 | 魚魚棟 · Claude | 隐藏原文时「校准当前句」要先推进一句、等待期间原文和阅读层重叠（ひぐらしのなく頃に奉 綿流し編） | — | t3/calibrate-current-line-hidden | 12-03 | 等 CI #1688 |
 | 魚魚棟 · Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）「校准当前句」后阅读层比游戏原文高约 37px | — | t3/calibration-hide-first-line | 12-03 | 等 CI #1692 |
-| Codex | ひぐらしのなく頃に奉 綿流し編（寒蝉鸣泣之时 第二章 棉流篇）译文位置、分句与引号，魔法少女ノ魔女裁判（魔法少女的魔女审判）剧本读音回放 | — | fix/1203a-script-ruby、fix/1203a-dialogue-quotes、t3/fix-translation-and-reading-issues | 12-03 | 在做 |
+| Codex | ひぐらしのなく頃に奉 綿流し編（寒蝉鸣泣之时 第二章 棉流篇）译文位置、分句与引号，魔法少女ノ魔女裁判（魔法少女的魔女审判）剧本读音回放 | — | fix/1203a-script-ruby、fix/1203a-dialogue-quotes、t3/fix-translation-and-reading-issues | 12-03 | 等 CI #1685、#1689、#1691 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）切换语言后的原文隐藏 | — | t3/1203a-naninovel-language-hide | 12-03 | 在做 |
 | Codex | Alt+T 校准预览、已保存状态和字号回退 | — | t3/1203a-style-preview | 12-03 | 在做 |
 | Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | 在做 |
