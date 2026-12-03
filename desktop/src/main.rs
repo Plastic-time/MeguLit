@@ -21,6 +21,9 @@ mod hot_assets;
 mod reader_pointer;
 #[cfg(target_os = "macos")]
 mod macos_reader;
+#[cfg(all(target_os = "macos", feature = "macos-reader-test"))]
+#[path = "../macos/tests/reader_source_smoke.rs"]
+mod reader_source_smoke;
 #[cfg(windows)]
 mod window_chrome;
 use serde_json::{json, Value};
@@ -225,7 +228,7 @@ async fn reader_connect(window:tauri::WebviewWindow,state:State<'_,DesktopState>
     if window.label()!="reader"{return Err("INVALID_READER_WINDOW".into());}
     #[cfg(target_os = "macos")]
     {
-        let _ = state;
+        macos_reader::watch_source(&window, state.root.clone());
         return Ok(json!({"windowReady":true,"attached":false}));
     }
     #[cfg(not(target_os = "macos"))]
@@ -308,6 +311,8 @@ fn run_service(root: PathBuf, request: Value) -> Result<Value, String> { broker:
 
 #[tauri::command]
 async fn service(request: Value, state: State<'_, DesktopState>, _window: tauri::WebviewWindow) -> Result<Value, String> {
+    #[cfg(target_os = "macos")]
+    if request["action"] == "reader_attach" { return Err("NATIVE_WINDOW_REQUIRED".into()); }
     #[cfg(target_os = "macos")]
     macos_reader::regions(&_window, &request);
     #[cfg(target_os = "macos")]
@@ -668,6 +673,12 @@ fn main() {
         .invoke_handler(tauri::generate_handler![yui::yui_stage, yui::yui_detail, service, tray_menu::tray_menu_action, window_action, set_ui_zoom, pick_executable, pick_patch_file, pick_image, pick_directories, pick_backup, set_tray_language, reader_open, reader_connect, reader_restart, read_clipboard, moji_login, kanji_go_open, kanji_go_embed, kanji_go_hide, app_exit_for_update, hot_reload])
         .setup(move |app| {
             broker::attach(app.handle().clone());
+            #[cfg(all(target_os = "macos", feature = "macos-reader-test"))]
+            if headless && std::env::args().any(|arg| arg == "--reader-source-test") {
+                std::fs::create_dir_all(app.state::<DesktopState>().root.join("logs"))?;
+                reader_source_smoke::start(app.handle().clone());
+                return Ok(());
+            }
             if !headless {
                 app.manage(TrayItems{language:std::sync::Mutex::new("zh".into())});
                 if elevated { tray_menu::install(app.handle(), true)?; }
