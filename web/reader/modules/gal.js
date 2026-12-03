@@ -796,7 +796,10 @@
   bridge.galLayoutInfo = () => layoutInfo ? { ...layoutInfo } : null;
   bridge.previewGalPosition = values => { preferences = appearance.clean({ ...preferences, ...styleOnly(values) }); send({ type:'galPreview', settings:preferences });
    apply(); };
-  bridge.restoreGalSettings = saved => { const restored={}; for (const key of Object.keys(defaults)) if (saved?.[key] !== undefined) preferences[key] = restored[key] = saved[key]; /* host state (hook route) changed while the Alt+T menu is open: the menu's snapshot follows, or closing it reverts the host */commitSynchronizedStyle?.(restored); localStorage.setItem('megulit-gal-settings',
+  bridge.restoreGalSettings = (saved, options = {}) => {
+   // Closing a preview restores the host's font, box and hook route. The current mode and binding came from galStatus.
+   if (options.appearanceOnly) saved = styleOnly(saved);
+   const restored={}; for (const key of Object.keys(defaults)) if (saved?.[key] !== undefined) preferences[key] = restored[key] = saved[key]; /* host state (hook route) changed while the Alt+T menu is open: the menu's snapshot follows, or closing it reverts the host */commitSynchronizedStyle?.(restored); localStorage.setItem('megulit-gal-settings',
    JSON.stringify({...preferences,translationPrompt:undefined})); apply(); };
   /* Alt+M (services/bind-hotkey.cjs): 「已绑定：<窗口标题>」 or why the window in front was not bound, as a short hint on the reader layer */
   bridge.bindHotkeyResult = message => { bridge.galPickState?.(false); document.querySelector('.megulit-bind-hint')?.remove(); const text=String(message?.message||''); if(!text)return;
@@ -1126,6 +1129,16 @@
          lives on the box, and draw() is refreshed per open. */
       box.__draw=draw;draw();}}
     let committed = { ...preferences };
+    const editedSizes = {};
+    for (const [name,key] of [['galJapaneseSize','japaneseSize'],['galChineseSize','translationSize']]) {
+      const field = f(name);
+      const track = () => {
+        if (syncingForm || !Number.isFinite(field.valueAsNumber)) delete editedSizes[key];
+        else editedSizes[key] = field.valueAsNumber;
+      };
+      field.addEventListener('input', track);
+      field.addEventListener('change', track);
+    }
     commitSynchronizedStyle=changed=>Object.assign(committed,changed);
     const colorHistoryKey='megulit-previous-text-color';
     let previousColor=localStorage.getItem(colorHistoryKey)||'';
@@ -1353,7 +1366,15 @@
      if (fieldsAreOffset) { const was = syncingForm; syncingForm = true; try { f('galX').value = 0; f('galY').value = 0; for (const update of sliderOutputs) update(); } finally { syncingForm = was; } }
      committed = { ...preferences }; send({ type: 'galConfigure', settings: preferences }); bridge.saveGameProfileFromMenu?.(preferences); apply(); };
     form.addEventListener('submit', save, true);
-    dialog.addEventListener('close', () => { if(previewFrame){cancelAnimationFrame(previewFrame);previewFrame=0;}colourTouched=false;/* issue 468 (寒蝉: Alt+T 里调小字号，一关设置又变大): a text size changed in the menu is the user's size, kept on close like the home settings' size (same value, sizeSource user); other unsaved edits are still dropped */{const size={japaneseSize:Number(f('galJapaneseSize')?.value),translationSize:Number(f('galChineseSize')?.value??committed.translationSize)};if(Number.isFinite(size.japaneseSize)&&Number.isFinite(size.translationSize)&&(size.japaneseSize!==committed.japaneseSize||size.translationSize!==committed.translationSize)){committed=appearance.clean({...committed,...size,sizeSource:'user'});localStorage.setItem('megulit-gal-settings', JSON.stringify({...committed,translationPrompt:undefined,anchorDX:undefined,anchorDY:undefined}));send({ type: 'galConfigure', settings: committed });bridge.saveGameProfileFromMenu?.(committed);}}preferences = {...committed,interfaceMode:preferences.interfaceMode};
+    dialog.addEventListener('close', () => { if(previewFrame){cancelAnimationFrame(previewFrame);previewFrame=0;}colourTouched=false;
+     // Keep a hand-edited size on close (#468). Calibration and Cancel also fill these controls.
+     const size=editedSizes;
+     if(Object.keys(size).some(key=>size[key]!==committed[key])){
+      committed=appearance.clean({...committed,...size,sizeSource:'user'});
+      localStorage.setItem('megulit-gal-settings', JSON.stringify({...committed,translationPrompt:undefined,anchorDX:undefined,anchorDY:undefined}));
+      send({ type: 'galConfigure', settings: committed });bridge.saveGameProfileFromMenu?.(committed);
+     }
+     preferences = {...committed,interfaceMode:preferences.interfaceMode};
      dialogFields = null;commitSynchronizedStyle=null;/* 2026-11-16 Alt+T: closing only drops the menu's unsaved edits; re-sending the snapshot as a preview turned the embed off */if(bound)send({type:'galPreviewEnd'});setTimeout(()=>send({ type: 'galMenu', open: !!document.querySelector('.megulit-cn-dialog[open],.megulit-backlog[data-open],.megulit-cn-dialog[data-leaving],.megulit-backlog[data-leaving]') }),
      340);apply(); }, { once: true });
     send({ type: 'galWindows' }); send({ type: 'galMenu', open: true });
