@@ -41,6 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 正式包漏带 Unity 文本插件包，ひぐらしのなく頃に奉（寒蝉鸣泣之时 奉）原文没隐藏、和阅读层叠在一起：插件包随程序放进 setup/unity-text，发布前断言包里有它 | — | t3/higurashi-text-overlap | 12-04 | 等 CI |
 | Codex | 追踪并修复 Windows 布局测试停止 Edge 后配置目录删除 EBUSY | — | t3/fix-edge-profile-lock | 12-04 | 等 CI（#1756） |
 | Codex | Release.ps1 的主线 CI 复用、未签名打包输入检查、失败重试 | — | t3/release-trust-ci-guard-retry、t3/release-input-guard、t3/release-retry-assets | 12-04 | 等 CI（#1752、#1753、#1754） |
 | Codex | 适配组件包签名下发、撤回和设置停用 | — | t3/component-pack-hot-update | 12-03 | PR #1751 等评审 |
