@@ -42,7 +42,7 @@
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | Codex | 修复 Windows 适配器测试启动器清理临时 MeguLit.exe 时的 EBUSY | — | t3/adapter-test-ebusy-cleanup | 12-04 | 在做 |
-| 魚魚棟 · Claude | 书架顶部加分类筛选：全部 / 小说 / 漫画，再按细分、类型、题材、连载状态多选；分类取 AniList、Bangumi、国立国会图书馆 NDC，存进本地库；详情页可手动改 | — | t3/library-category-filters | 12-04 | 等 CI #1770；详情页按漫画 / 小说展示等 #1765 合并后接着做 |
+| 魚魚棟 · Claude | 书架顶部加分类筛选：全部 / 小说 / 漫画，再按细分、类型、题材、连载状态多选；分类取 AniList、Bangumi、国立国会图书馆 NDC，存进本地库；详情页可手动改 | — | t3/library-category-filters | 12-04 | 等 CI #1770 |
 | 魚魚棟 · Claude | 顶部导航和各页文字的「文库」改名「书架」（Bookshelf / 本棚），三语同步 | — | t3/rename-library-to-bookshelf | 12-04 | 等 CI #1769 |
 | Codex | 修复启动扫描大游戏库时阅读层状态等服务请求超时 | — | t3/library-scan-responsiveness | 12-04 | 在做 |
 | 魚魚棟 · Claude | 「游戏内功能未就绪」提示盖住首页、文库：启动时先开阅读层再扫游戏库（根因），提示只在游戏库 / 游戏页显示并改成不挡内容的可收起小条 | — | t3/reader-notice-context | 12-04 | 在做 |
