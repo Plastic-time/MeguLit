@@ -41,6 +41,11 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）切换语言后的原文隐藏 | — | t3/1203a-naninovel-language-hide | 12-03 | 在做 |
+| Codex | Alt+T 校准预览、已保存状态和字号回退 | — | t3/1203a-style-preview | 12-03 | 在做 |
+| Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | 在做 |
+| Codex | 测试启动器按可执行文件去重入库 | — | t3/1203a-launcher-library | 12-03 | 在做 |
+| Codex | 测试启动器在已打开的测试版定位目标游戏的启动按钮 | — | t3/1203a-launcher-button | 12-03 | 在做 |
 | Codex | 制服カノジョ３（制服女友3）日文光盘版 1203a 姓名粘连、注音串流和旁白重叠回放 | — | t3/uniform-girlfriend3-regressions | 12-03 | 在做 |
 | Codex | 修复收藏例句的长句进场动画观测偶发失败 | — | t3/sentence-focus-animation | 12-03 | 等 CI #1683 |
 | 魚魚棟 · Claude | Alt+T 文字页新增「菜单」：菜单、图鉴、系统界面文字的字体和译文颜色、字号、位置可调；选项译文与选项注音加「恢复原版」 | — | t3/alt-t-custom-text-styles | 12-03 | 等 CI #1680 |
