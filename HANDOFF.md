@@ -59,6 +59,7 @@
 | Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | PR #1710 已提交，可见台词复用 WGC，首句隐藏和两张实测截图回放已通过 |
 | Codex | 测试启动器按可执行文件去重入库 | — | t3/1203a-launcher-library | 12-03 | 已合并 #1684，待归档 |
 | Codex | 测试启动器在已打开的测试版定位目标游戏的启动按钮 | — | t3/1203a-launcher-button | 12-03 | 已合并 #1686，待归档 |
+| Codex | 制服カノジョ３（制服女友3）光盘版 1203c 撤下标题数字、译文避开名牌 | — | t3/seifuku3-title-withdrawal、t3/seifuku3-nameplate-fit | 12-03 | 在做 |
 | Codex | 制服カノジョ３（制服女友3）日文光盘版 1203a 姓名粘连、注音串流和旁白重叠回放 | — | t3/uniform-girlfriend3-regressions | 12-03 | 等 CI #1694 |
 | Codex | 修复收藏例句的长句进场动画观测偶发失败 | — | t3/sentence-focus-animation | 12-03 | 等 CI #1683 |
 | 魚魚棟 · Claude | Alt+T 文字页新增「菜单」：菜单、图鉴、系统界面文字的字体和译文颜色、字号、位置可调；选项译文与选项注音加「恢复原版」 | — | t3/alt-t-custom-text-styles | 12-03 | 等 CI #1680 |
