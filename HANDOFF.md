@@ -42,7 +42,7 @@
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | Codex | Release.ps1 的主线 CI 复用、未签名打包输入检查、失败重试 | — | t3/release-trust-ci-guard-retry、t3/release-input-guard、t3/release-retry-assets | 12-04 | 在做 |
-| Codex | 适配组件包签名下发、撤回和设置停用 | — | t3/component-pack-hot-update | 12-03 | 在做 |
+| Codex | 适配组件包签名下发、撤回和设置停用 | — | t3/component-pack-hot-update | 12-03 | PR #1751 等评审 |
 | 魚魚棟 · Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）新游戏手动校准前原文一直不藏：页面保存设置把隐藏路线改回读取 | — | t3/unity-no-read-wait | 12-03 | PR #1739 |
 | 魚魚棟 · Claude | 新用户第一次开游戏时新手引导和新游戏提示同时出现、提示被压暗点不到（没有游戏时也报出了游戏标识） | — | t3/tour-waits-for-tip | 12-03 | PR #1732 |
 | 魚魚棟 · Claude | 同一会话先开一部再开另一部，新游戏提示写成上一部作品（游戏关闭被当成新启动） | — | t3/new-game-tip-title | 12-03 | PR #1727 |
