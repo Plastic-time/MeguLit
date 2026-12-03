@@ -41,7 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex | 测试启动器按配置文件目录解析相对的测试包根目录 | — | t3/test-start-relative-root | 12-03 | 在做 |
+| Codex | 测试启动器按配置文件目录解析相对的测试包根目录 | — | t3/test-start-relative-root | 12-03 | 等 CI（#1719） |
 | Codex | CI 桌面 PDF 识别请求大小测试的服务就绪条件 | — | t3/ci-pdf-request-limit | 12-03 | 在做 |
 | Codex | CI 无头 Edge 退出后清理专用配置目录 | — | t3/ci-edge-profile-exit | 12-03 | 在做 |
 | Codex | CI 双主题面板文字对比度截图测量 | — | t3/ci-panel-contrast-sampling | 12-03 | 在做 |
