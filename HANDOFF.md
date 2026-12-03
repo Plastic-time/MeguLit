@@ -50,8 +50,8 @@
 | 魚魚棟 · Claude | 魔法少女ノ魔女裁判（魔法少女的魔女审判）「校准当前句」后阅读层比游戏原文高约 37px | — | t3/calibration-hide-first-line | 12-03 | 等 CI #1692 |
 | Codex | ひぐらしのなく頃に奉 綿流し編（寒蝉鸣泣之时 第二章 棉流篇）译文位置、分句与引号，魔法少女ノ魔女裁判（魔法少女的魔女审判）剧本读音回放 | — | fix/1203a-script-ruby、fix/1203a-dialogue-quotes、t3/fix-translation-and-reading-issues | 12-03 | 等 CI #1685、#1689、#1691 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）切换语言后的原文隐藏 | — | t3/1203a-naninovel-language-hide | 12-03 | 已合并 #1693，待归档 |
-| Codex | Alt+T 校准预览、已保存状态和字号回退 | — | t3/1203a-style-preview | 12-03 | 等 CI #1690，已复验字号及作品回放 |
-| Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | 首句修复已合并 #1687，WGC 会话复用设计已交接 |
+| Codex | Alt+T 校准预览、已保存状态和字号回退 | — | t3/1203a-style-preview | 12-03 | 已合并 #1690，CI 全过，取消校准后的字号与作品回放已复验 |
+| Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | PR #1710 已提交，可见台词复用 WGC，首句隐藏和两张实测截图回放已通过 |
 | Codex | 测试启动器按可执行文件去重入库 | — | t3/1203a-launcher-library | 12-03 | 已合并 #1684，待归档 |
 | Codex | 测试启动器在已打开的测试版定位目标游戏的启动按钮 | — | t3/1203a-launcher-button | 12-03 | 已合并 #1686，待归档 |
 | Codex | 制服カノジョ３（制服女友3）日文光盘版 1203a 姓名粘连、注音串流和旁白重叠回放 | — | t3/uniform-girlfriend3-regressions | 12-03 | 等 CI #1694 |
