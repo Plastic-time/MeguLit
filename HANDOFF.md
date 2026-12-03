@@ -41,6 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | ひぐらしのなく頃に奉 綿流し編（寒蝉鸣泣之时 第二章 棉流篇）译文位置、分句与引号，魔法少女ノ魔女裁判（魔法少女的魔女审判）剧本读音回放 | — | fix/1203a-script-ruby、fix/1203a-dialogue-quotes、t3/fix-translation-and-reading-issues | 12-03 | 在做 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）切换语言后的原文隐藏 | — | t3/1203a-naninovel-language-hide | 12-03 | 在做 |
 | Codex | Alt+T 校准预览、已保存状态和字号回退 | — | t3/1203a-style-preview | 12-03 | 在做 |
 | Codex | 首次自动校准超时及窗口取样 | — | t3/1203a-first-calibration | 12-03 | 在做 |
