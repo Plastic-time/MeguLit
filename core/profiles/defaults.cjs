@@ -204,10 +204,10 @@ module.exports={
   /* a calibration the user starts (GameStyleProbe, captureMode 'window'): 'dc' = the window DC (BitBlt), as always; 'wgc' =
      Windows.Graphics.Capture first, for windows whose DC keeps the picture of its first read (2026-12-03 魔法少女ノ魔女裁判, Unity) */
   manualWindowPicture:'dc',
-  /* the automatic calibration of a new work (新作品自动校准) reads the window DC every few hundred ms. false = this window's DC does
-     not show its current picture (a Unity player keeps the picture of its first read), so nothing can be measured from it: the
-     hide is not paused for an automatic calibration and the first line is hidden like every other (2026-12-03 魔法少女ノ魔女裁判,
-     星空鉄道とシロの旅: the first line stayed in the original under the reader's). A calibration the user starts is not affected */
+  // WGC samples the game surface while the original is visible. It never needs the reader or the hide to step aside.
+  automaticWindowPicture:'dc',
+  /* the automatic calibration of a new work (新作品自动校准) through automaticWindowPicture. false = no automatic calibration for
+     this window; the first line is hidden like every other. A calibration the user starts is not affected */
   automaticRead:true,
  },
  /* engine-draw (docs/engine-draw-protocol.md): the engine layer reads what it draws from inside the engine */
