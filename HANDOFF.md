@@ -41,7 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| 魚魚棟 · Claude | 漫画点读识字：没装识别模型时不再用通用 OCR 跨列拼句；Manga OCR 和 Comic Text Detector 改用 ONNX Runtime 运行（不再装 PyTorch），数据层给出每个字的位置 | — | t3/manga-ocr-runtime | 12-04 | 在做 |
+| 魚魚棟 · Claude | 漫画点读识字：没装识别模型时不再用通用 OCR 跨列拼句；Manga OCR 和 Comic Text Detector 改用 ONNX Runtime 运行（不再装 PyTorch），数据层给出每个字的位置 | — | t3/manga-ocr-runtime | 12-04 | 等 CI #1774 |
 | 魚魚棟 · Claude | ひぐらしのなく頃に奉 綿流し編（寒蝉鸣泣之时 奉 棉流篇）原版 NVL：按住 Ctrl 跳过后阅读层显示帧数据和整页后文，首次启动整页被当成 3 个选项 | — | t3/higurashi-nvl-script-filter | 12-04 | 等 CI（#1773） |
 | Codex | 修复 Windows 适配器测试启动器清理临时 MeguLit.exe 时的 EBUSY | — | t3/adapter-test-ebusy-cleanup | 12-04 | 等 CI（PR #1771） |
 | 魚魚棟 · Claude | 书架顶部加分类筛选：全部 / 小说 / 漫画，再按细分、类型、题材、连载状态多选；分类取 AniList、Bangumi、国立国会图书馆 NDC，存进本地库；详情页可手动改 | — | t3/library-category-filters | 12-04 | 等 CI #1770 |
