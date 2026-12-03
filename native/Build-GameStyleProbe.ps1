@@ -1,7 +1,7 @@
 param([string]$OutputPath = '')
 $ErrorActionPreference = 'Stop'
 $native = $PSScriptRoot
-$sources = @('CaptureSchedule.cs','GameStyleProbe.cs','GameCapture.cs') | ForEach-Object { Join-Path $native $_ }
+$sources = @('CaptureSchedule.cs','GameStyleProbe.cs','GameCapture.cs','OcrGeometry.cs') | ForEach-Object { Join-Path $native $_ }
 foreach ($s in $sources) { if (-not (Test-Path -LiteralPath $s)) { throw "Missing source: $s" } }
 
 $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
@@ -45,6 +45,9 @@ $built = $false
 }
 if (-not $built) { throw 'GameStyleProbe.exe could not be compiled; the installed exe was left unchanged.' }
 
+# The probe's own checks (matching, OCR box coordinates, colour measuring) run on what was just built; a failure installs nothing.
+& $out --self-test | Out-Host
+if ($LASTEXITCODE -ne 0) { throw "GameStyleProbe self-test failed (exit $LASTEXITCODE)" }
 $installPath = if ($OutputPath) { [IO.Path]::GetFullPath($OutputPath) } else { Join-Path $native 'GameStyleProbe.exe' }
 try { Copy-Item -LiteralPath $out -Destination $installPath -Force }
 catch [System.IO.IOException] {
