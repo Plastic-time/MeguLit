@@ -41,6 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | 统一汉化版换回日文工具名称和适用范围说明 | — | fix/jp-restore-naming | 12-05 | 等 CI |
 | Codex | 排查 NeXAS 日文原版目录扫描与恢复提示 | — | t3/nexas-script-detection | 12-05 | 核对实机副本与面板判定 |
 | 魚魚棟 · Claude | 新手引导重排：游戏内 16 步逐项亲手操作（校准当前句、拖动文本框、字号、译文自动缩小、选项样式、点读），图文教程加书架、书库与网盘两章 | — | t3/onboarding-text-options-calibration | 12-05 | 等 CI |
 | Codex | 启动时提示新版，三次确认后本次继续使用旧版 | — | t3/force-update-legacy-confirm | 12-05 | 等 CI #1828 |
