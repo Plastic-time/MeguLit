@@ -42,7 +42,7 @@
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | 遠端存储 · Codex | 游戏库接用户自建 AList/OpenList、WebDAV、SMB 与书架共用连接管理 | — | t3/remote-library-download、t3/remote-connections | 12-04 | 在做 |
-| 魚魚棟 · Codex | 文库内置网文书源的搜索、目录和阅读实测及后端修复 | — | t3/novel-source-search (#1809), t3/novel-source-title-search | 12-04 | 在做 |
+| 魚魚棟 · Codex | 文库内置网文书源的搜索、目录和阅读实测及后端修复 | — | t3/novel-source-search (#1809), t3/novel-source-title-search (#1811) | 12-04 | 等 CI |
 | 魚魚棟 · Codex | 自建书库 OPDS、Komga、LANraragi 接入和书架目录导入 | — | t3/library-source-integration | 12-04 | 在做 |
 | Codex | v1.4.30 隐藏游戏来源 | — | t3/hidden-game-visibility (#1800) | 12-04 | 等 CI |
 | Codex | v1.4.30 空系列卡 | — | fix/library-empty-series (#1801) | 12-04 | 等 CI |
