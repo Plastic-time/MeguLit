@@ -123,6 +123,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 阅读层日文默认字体从 MS Gothic 换成随包自带的 Noto Sans JP，旧默认值迁移一次，手选的不动 | — | t3/reader-default-noto-jp | 12-03 | 在做 |
 | 魚魚棟 · Claude | Unity TMP 文本框里日文逐句缩字（ひぐらしのなく頃に奉 綿流し編）、缩小后 MS Gothic 变点阵、「校准当前句」不测量 | — | t3/reader-font-calibration-fixes | 12-03 | 在做 |
 | Codex | 完整更新失败后重开旧版与恢复提示 | — | t3/update-failure-relaunch | 12-03 | 等 CI #1670 |
+| 魚魚棟 · Claude | 主界面悬浮提示：原生 title 白框统一换成深色金边共享提示，首页封面游戏名并入单击/双击提示框 | — | t3/shared-styled-tooltips | 12-05 | 等 CI #1835 |
 | Codex | 共用剧本字段的长度前缀写入 | — | cleanup/audit-frames | 12-03 | 等合并 #1666 |
 | Codex | 测试版复用热更新 EXE 标识 | — | cleanup/audit-exe-stamp | 12-03 | 等合并 #1667 |
 | Codex | 复用热更新 ZIP 测试夹具 | — | cleanup/audit-hot-zip | 12-03 | 等合并 #1668 |
