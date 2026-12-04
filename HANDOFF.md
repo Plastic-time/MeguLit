@@ -1,7 +1,6 @@
 # HANDOFF：谁在做什么
 
-多人（RRF| 魚魚棟 · Claude | 1.4.29 书架实测的界面与布局：设置面板首开空白、胶囊避让控件、漫画点读卡不盖对白、漫画框外拖选、点读卡读音状态、日报配图和正文排版、没封面的书的生成封面 | — | t3/shelf-ui-panel、t3/shelf-ui-capsule、t3/shelf-ui-comic-card、t3/shelf-ui-comic-drag、t3/shelf-ui-speak、t3/shelf-ui-daily、t3/shelf-ui-cover | 12-04 | 在做 |
-Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不撞车、不重复修，所有人共用这一份登记表。
+多人（RRFZ、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不撞车、不重复修，所有人共用这一份登记表。
 
 ## 规矩
 1. **开工前先跑查重**：`node tools/claim-check.cjs <关键词> <要改的文件>`。它只列出撞车的行（改同文件的 open PR、进行中、已完成、已合并），不用通读本文件和 HANDOFF-done。列出来的事有人在做、状态不是「完成」，就别做，换一条
@@ -42,6 +41,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 1.4.29 书架实测的界面与布局：设置面板首开空白、胶囊避让控件、漫画点读卡不盖对白、漫画框外拖选、点读卡读音预热、日报配图和正文排版、没封面的书的程序封面 | — | t3/shelf-ui-panel (#1785)、t3/shelf-ui-capsule (#1792)、t3/shelf-ui-comic-card (#1794)、t3/shelf-ui-comic-drag (#1795)、t3/shelf-ui-speak (#1796)、t3/shelf-ui-daily (#1797)、t3/shelf-ui-cover (#1798) | 12-04 | 等 CI |
 | Codex | 1.4.29 书架实测：漫画识字升级、筛选计数及小说类型、点读词形、选区引擎、首启更新说明、小说原版书影数据 | — | fix/bookshelf-1429-ocr (#1789)、fix/bookshelf-1429-facets (#1791)、fix/bookshelf-1429-word (#1784)、fix/bookshelf-1429-translation (#1787)、fix/bookshelf-1429-notice (#1786)、fix/bookshelf-1429-covers (#1793) | 12-04 | 等 CI |
 | Codex | 阅读层各面板滚轮隔离：KiriKiri 2、Unity IL2CPP 与指针命中 | — | t3/wheel-input-isolation | 12-04 | 等 CI #1790 |
 | 魚魚棟 · Claude | Unity 游戏在点读卡上滚滚轮也推进游戏（ひぐらしのなく頃に奉（寒蝉鸣泣之时 奉））：插件在游戏内丢弃归阅读层的滚轮（web/reader/modules/interaction.js、core/text-paths-unity.cjs、native/unitytext、setup/unity-text） | — | t3/reader-wheel-input-isolation | 12-04 | 等 CI #1783 |
