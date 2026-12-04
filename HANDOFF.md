@@ -41,6 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | Unity 游戏在点读卡上滚滚轮也推进游戏（ひぐらしのなく頃に奉（寒蝉鸣泣之时 奉））：插件在游戏内丢弃归阅读层的滚轮（web/reader/modules/interaction.js、core/text-paths-unity.cjs、native/unitytext、setup/unity-text） | — | t3/reader-wheel-input-isolation | 12-04 | 等 CI #1783 |
 | Codex | 排查文库详情页首次显示时开始阅读按钮只有 24px（web/novel-page.js、validation/novel-detail-layout.test.cjs） | — | t3/novel-detail-layout-flake | 12-04 | PR #1779 等 CI |
 | Codex | 排查 Alt+T 作品翻译提示词编辑回归用例偶发读到空值（validation/altt-prompt-input.test.cjs） | — | t3/altt-prompt-flake | 12-04 | 等 CI（#1778） |
 | Codex | 修复安装下载器 503 冷却后重新使用源的 Windows 测试偶发失败 | — | t3/setup-download-flake | 12-04 | 等 CI #1777 |
