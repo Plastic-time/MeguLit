@@ -22,8 +22,6 @@
 
 | 游戏 | VNDB | 发行版 | 引擎 | 状态 | 谁 | PR / seed |
 |---|---|---|---|---|---|
-| Codex | ?? QQ ????????? | ? | t3/stabilize-flaky-ui-tests | 12-04 | ?? |
-| Codex | ????????????????????? 14 ????? | ? | t3/fata-replay-line-position | 12-04 | ?? |
 | 魚魚棟 · Claude | 新手引导和 Alt+T 菜单落到游戏所在显示器外（双屏/多显示器）：卡片、跳过教程、菜单都放进游戏显示器工作区，跳过教程居中放大 | #1649 | t3/onboarding-display-bounds | 12-03 | 在做 |
 | 千恋＊万花 | v19073 | 待补 | KiriKiri | verified | 魚魚棟 | kirikiri/senren-banka |
 | ファタモルガーナの館 | v12402 | 待补 | KiriKiri | owner-ok | 魚魚棟 | kirikiri/fata-morgana |
@@ -43,6 +41,8 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | 首页 QQ 卡片二维码加载验收 | — | t3/stabilize-flaky-ui-tests | 12-04 | 在做 |
+| Codex | ファタモルガーナの館（海市蜃楼之馆）对白第 14 行坐标验收 | — | t3/fata-replay-line-position | 12-04 | 在做 |
 | Codex | 排查 Anki 冷启动迟到窗口用例超时与后续用例取消 | — | t3/anki-window-test-timeout | 12-04 | 等 CI #1816 |
 | 魚魚棟 · Claude | 游戏库筛选：按品牌、类型、题材、时长、年代等多选，卡片和详情页显示类型（VNDB 资料存 megulit.sqlite） | — | t3/library-metadata-filters | 12-04 | 在做 |
 | 魚魚棟 · Claude | 书架「发现」做成统一入口：书目、成为小说家吧、哔哩轻小说的来源直接列出；网文能加入书架并带分类和阅读进度 | — | t3/webnovel-discovery-shelf (#1813) | 12-04 | 等 CI |
