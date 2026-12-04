@@ -41,7 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex | 启动时提示新版，三次确认后本次继续使用旧版 | — | t3/force-update-legacy-confirm | 12-05 | 在做 |
+| Codex | 启动时提示新版，三次确认后本次继续使用旧版 | — | t3/force-update-legacy-confirm | 12-05 | 等 CI #1828 |
 | Codex | Unity 滚轮归属测试等待插件收到指针状态（unity-wheel-hold） | — | t3/unity-wheel-hold-race (#1822) | 12-04 | 等 CI |
 | Codex | 首页 QQ 卡片二维码加载验收 | — | t3/stabilize-flaky-ui-tests (#1819) | 12-04 | 等合并 |
 | Codex | ファタモルガーナの館（海市蜃楼之馆）对白第 14 行坐标验收 | — | t3/fata-replay-line-position (#1820) | 12-04 | 等合并 |
