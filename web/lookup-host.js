@@ -12,7 +12,12 @@ const SKIP = 'rt,rp,[data-reader-ruby],[data-lookup-skip]';
 
 let frame = null, ready = null, host = null;
 let capsule = { shown: false, inset: {} };
+/* 阅读器被停放（在书里直接点顶栏去了别的页面，回来接着读）时它要的胶囊状态 */
+let parked = null;
 const closed = new Set();
+
+/* 阅读页上可点的东西：胶囊浮在书页上面，不能压住它们（漫画菜单的「全屏阅读 / 返回书籍」、日报的今日热词） */
+const CONTROL = 'button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=menuitem],[role=option],[role=slider],[role=link],[tabindex]:not([tabindex="-1"])';
 
 const plainRect = r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
 const clearHighlight = () => { try { CSS.highlights?.delete(HIGHLIGHT); } catch { /* 没有 Highlight API 就不标 */ } };
@@ -35,11 +40,32 @@ function route() {
     /* 和游戏里一样：点卡片以外的地方，卡片就收起；点到另一个词会马上开新的 */
     if (host.isOpen()) host.close();
   }, true);
+  /* 点一下、按一个键以后页面可能开了或收了菜单：胶囊马上重新找位置，不等它自己的定时检查 */
+  const avoid = () => { if (capsule.shown) requestAnimationFrame(() => host?.avoid?.()); };
+  addEventListener('click', avoid, true);
+  addEventListener('keyup', avoid, true);
   addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !host) return;
     if (host.isOpen()) { event.stopPropagation(); event.preventDefault(); host.close(); }
     else if (host.menuOpen()) { event.stopPropagation(); event.preventDefault(); host.closeMenu(); }
   }, true);
+}
+
+/* 现在看得见、点得到的控件各占哪一块（窗口坐标，四周留 6px）。铺满大半个页面的可点区域（翻页热区、书页本身）不算：
+   那是页面，不是要让开的按钮。被别的东西盖住的（阅读页底下的书架）也不算。 */
+export function pageControls() {
+  const out = [], limit = innerWidth * innerHeight * 0.2;
+  for (const node of document.querySelectorAll(CONTROL)) {
+    if (node === frame || node.disabled) continue;
+    const r = node.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4 || r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight || r.width * r.height > limit) continue;
+    if (node.checkVisibility && !node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+    const top = document.elementsFromPoint(x, y).find(hit => hit !== frame);
+    if (!top || !(node.contains(top) || top.contains(node))) continue;
+    out.push({ x: r.left - 6, y: r.top - 6, w: r.width + 12, h: r.height + 12 });
+  }
+  return out;
 }
 
 function mount() {
@@ -66,6 +92,7 @@ function mount() {
       host.onClosed(() => { clearHighlight(); refocus(); for (const fn of closed) { try { fn(); } catch { /* 页面已经关了 */ } } });
       host.onMenuClosed?.(refocus);
       host.capsule(capsule.shown, capsule.inset);
+      host.controls?.(pageControls);
       resolve(host);
     }, { once: true });
   });
@@ -246,18 +273,27 @@ export function useLookupHost(other) {
   host = other || null;
   ready = other ? Promise.resolve(other) : null;
   other?.capsule?.(capsule.shown, capsule.inset);
+  other?.controls?.(pageControls);
   other?.onClosed?.(() => { clearHighlight(); for (const fn of closed) { try { fn(); } catch { /* 页面已经关了 */ } } });
+}
+
+function showCapsule(shown, inset = {}) {
+  capsule = { shown: shown === true, inset };
+  if (capsule.shown) mount().catch(error => console.error('lookup host', error));
+  host?.capsule(capsule.shown, capsule.inset);
+  if (!capsule.shown) { host?.close(); host?.closeMenu(); }
 }
 
 export const lookupHost = {
   word, range,
   close() { host?.close(); },
   /* 阅读页打开时显示胶囊；inset 是右边、下边要让开的宽度（阅读页自己的按钮） */
-  capsule(shown, inset = {}) {
-    capsule = { shown: shown === true, inset };
-    if (capsule.shown) mount().catch(error => console.error('lookup host', error));
-    host?.capsule(capsule.shown, capsule.inset);
-    if (!capsule.shown) { host?.close(); host?.closeMenu(); }
+  capsule: showCapsule,
+  /* 阅读器停放 / 回来：停放期间胶囊、点读框、设置面板都收起，不留在别的页面上（v1.4.29：在书里点顶栏去日报，
+     胶囊留在日报页上压住今日热词）；回来时恢复阅读器要的样子。停放期间别的阅读页（日报文章）照常用自己的胶囊。 */
+  suspend(on) {
+    if (on) { parked = capsule; showCapsule(false); }
+    else if (parked) { const back = parked; parked = null; showCapsule(back.shown, back.inset); }
   },
   /* 卡片收起时通知一次（阅读页用来去掉自己画的选中标记） */
   onClosed(fn) { closed.add(fn); return () => closed.delete(fn); }
