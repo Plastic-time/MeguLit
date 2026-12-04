@@ -41,6 +41,7 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | 1.4.29 书架实测：漫画识字升级、筛选计数及小说类型、点读词形、选区引擎、首启更新说明、小说原版书影数据 | — | fix/bookshelf-1429-ocr、fix/bookshelf-1429-facets、fix/bookshelf-1429-word、fix/bookshelf-1429-translation、fix/bookshelf-1429-notice、fix/bookshelf-1429-covers | 12-04 | 在做 |
 | Codex | 阅读层各面板滚轮隔离：KiriKiri 2、Unity IL2CPP 与指针命中 | — | t3/wheel-input-isolation | 12-04 | 在做 |
 | 魚魚棟 · Claude | Unity 游戏在点读卡上滚滚轮也推进游戏（ひぐらしのなく頃に奉（寒蝉鸣泣之时 奉））：插件在游戏内丢弃归阅读层的滚轮（web/reader/modules/interaction.js、core/text-paths-unity.cjs、native/unitytext、setup/unity-text） | — | t3/reader-wheel-input-isolation | 12-04 | 等 CI #1783 |
 | Codex | 排查文库详情页首次显示时开始阅读按钮只有 24px（web/novel-page.js、validation/novel-detail-layout.test.cjs） | — | t3/novel-detail-layout-flake | 12-04 | PR #1779 等 CI |
