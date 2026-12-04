@@ -41,6 +41,15 @@
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | v1.4.30 隐藏游戏来源 | — | t3/hidden-game-visibility | 12-04 | 在做 |
+| Codex | v1.4.30 空系列卡 | — | fix/library-empty-series | 12-04 | 在做 |
+| Codex | v1.4.30 自动版本合集 | — | fix/retired-edition-collection | 12-04 | 在做 |
+| Codex | v1.4.30 统计布面封面 | — | fix/statistics-cloth-cover | 12-04 | 在做 |
+| Codex | v1.4.30 日报正文分享栏 | — | fix/daily-natalie-body | 12-04 | 在做 |
+| Codex | v1.4.30 点读发音结束 | — | fix/lookup-playback-state | 12-04 | 在做 |
+| Codex | v1.4.30 语法词块换行 | — | fix/grammar-token-wrap | 12-04 | 在做 |
+| Codex | v1.4.30 掌握度筛选 | — | fix/study-mastery-filters | 12-04 | 在做 |
+| Codex | v1.4.30 阅读进度提示 | — | fix/reader-progress-placement | 12-04 | 在做 |
 | 魚魚棟 · Claude | 1.4.29 书架实测的界面与布局：设置面板首开空白、胶囊避让控件、漫画点读卡不盖对白、漫画框外拖选、点读卡读音预热、日报配图和正文排版、没封面的书的程序封面 | — | t3/shelf-ui-panel (#1785)、t3/shelf-ui-capsule (#1792)、t3/shelf-ui-comic-card (#1794)、t3/shelf-ui-comic-drag (#1795)、t3/shelf-ui-speak (#1796)、t3/shelf-ui-daily (#1797)、t3/shelf-ui-cover (#1798) | 12-04 | 等 CI |
 | Codex | 1.4.29 书架实测：漫画识字升级、筛选计数及小说类型、点读词形、选区引擎、首启更新说明、小说原版书影数据 | — | fix/bookshelf-1429-ocr (#1789)、fix/bookshelf-1429-facets (#1791)、fix/bookshelf-1429-word (#1784)、fix/bookshelf-1429-translation (#1787)、fix/bookshelf-1429-notice (#1786)、fix/bookshelf-1429-covers (#1793) | 12-04 | 等 CI |
 | Codex | 阅读层各面板滚轮隔离：KiriKiri 2、Unity IL2CPP 与指针命中 | — | t3/wheel-input-isolation | 12-04 | 等 CI #1790 |
