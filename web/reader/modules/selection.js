@@ -13,7 +13,9 @@
  const explain=(args,mode)=>new Promise((resolve,reject)=>{const id=++serial,timer=setTimeout(()=>{pending.delete(id);reject(Error('学习 API 等待超时，请稍后重试'));},45000);
   pending.set(id,{resolve,reject,timer});send({type:'lookupExplain',id,args,mode,options:b.options()});});
  /* 2026-11-26 (QQ #1139) a dragged or long-pressed phrase is translated by the line translation chain (reader.cjs lookupTranslate) */
- const translateSelection=args=>new Promise((resolve,reject)=>{const id=++serial,timer=setTimeout(()=>{pending.delete(id);reject(Error('选区翻译超时，请稍后重试'));},30000);
+ // The desktop broker allows reader_message 240 seconds, including sequential provider attempts.
+ // Leave time for its reply to reach the card even when the first provider uses its full timeout.
+ const translateSelection=args=>new Promise((resolve,reject)=>{const id=++serial,timer=setTimeout(()=>{pending.delete(id);reject(Error('选区翻译超时，请稍后重试'));},241_000);
   pending.set(id,{resolve,reject,timer});send({type:'lookupTranslate',id,args:{text:args.text,start:args.start,end:args.end}});});
  function close(keepSurface=false){stopDrag?.();if(card&&!keepSurface)try{b.lookupClosed?.();}catch{}if(!keepSurface)try{getSelection()?.removeAllRanges();}catch{}b.refreshTranslationOrigin=null;pointSerial++;serial++;card?.remove();card=null;current=null;b.selectionActive=false;
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('选区已关闭'));}pending.clear();document.body.classList.remove('megulit-selection-open');try{send({
@@ -258,7 +260,16 @@
   /* drag: a drag selection (no point-lookup result handed in) */const drag=!result;
   if(drag&&[...String(args.text||'')].slice(args.start,args.end).join('').trim()){const label='选区翻译';/* RRFZ #1175: marked as laid out, so polish.js never splits a phrase like 「注意：…」 into AI explanation rows */const line=(cls,text)=>{const n=el('div',cls,text);n.dataset.mgLines='1';return n;};translated.hidden=false;translated.replaceChildren(el('strong','',label),line('megulit-muted','翻译中…'));
    translateSelection(mine).then(value=>{if(current!==mine||!card)return;const text=String(value?.text||'').trim();
-    if(text)translated.replaceChildren(el('strong','',value.provider?label+' · '+value.provider:label),line('',text));else translated.hidden=true;place();},
+    if(text){
+     const header=el('strong','',value.provider?label+' · '+value.provider:label);
+     translated.replaceChildren(header,line('',text));
+     if(value.fallback){
+      const from=value.fallback.from, auth=value.fallback.reason==='auth';
+      translated.append(line('megulit-muted',auth
+       ?say(from+' 认证失败，已回退到 '+value.provider,from+' authentication failed. Fell back to '+value.provider,from+' の認証に失敗したため '+value.provider+' を使用')
+       :say(from+' 未能提供译文，已回退到 '+value.provider,from+' unavailable. Fell back to '+value.provider,from+' を利用できないため '+value.provider+' を使用')));
+     }
+    }else translated.hidden=true;place();},
     e=>{if(current!==mine||!card)return;translated.replaceChildren(el('strong','',label),line('megulit-muted',e.message||'选区翻译失败'));place();});}
   try{result=result||await b.localLookup('lookup_exact',args);if(current!==mine||!card)return;
    looked=result;renderLocal(result,body);/* nothing found even colloquially: an AI gloss on request (the player's own AI key, the context-explanation source) */
