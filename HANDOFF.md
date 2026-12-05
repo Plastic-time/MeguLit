@@ -147,7 +147,9 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | Alt+T 改字号后跟随的游戏字体变成默认字体（魔法少女ノ魔女裁判） | — | t3/game-font-kept-on-adjust | 12-03 | 在做 |
 | 魚魚棟 · Claude | ピオフィオーレの晩鐘 -Ricordo-（晚钟物语）：阅读层默认框译文换行宽度无效、译文窄 / 翻到日文上方（QQ 12-05） | — | t3/piofiore-reader-layout | 12-06 | PR #1888 待 CI |
 | 魚魚棟 · Claude | 字幕拖动后记住位置 + 快捷键恢复跟随原文位置（QQ 12-05） | — | t3/subtitle-drag-remember | 12-06 | PR #1897 待 CI |
-| 魚魚棟 · Claude | 热键主键漏进游戏轮询的按键状态（晚钟物语 Alt+T 回开头，QQ 12-05）：键盘钩子方案待店主决定 | — | t3/hotkey-key-leak | 12-06 | 草稿 PR #1896 |
+| 魚魚棟 · Claude | 热键主键漏进游戏轮询的按键状态（晚钟物语 Alt+T 回开头，QQ 12-05）：店主已定键盘钩子方案 | — | t3/hotkey-key-leak | 12-06 | PR #1896 待 CI |
+| 魚魚棟 · Claude | 晚钟物语 seed 登记名牌区域，上移译文不压名牌（QQ 12-05） | — | t3/piofiore-dialogue-area | 12-06 | PR #1908 待 CI |
+| 魚魚棟 · Claude | 游戏软重置 / 回标题后阅读层清空旧句（晚钟物语 Alt+T 引出，各引擎通用） | — | — | 12-06 | 待实机复现（店主占用电脑） |
 | 魚魚棟 · Claude | 手动校准读到游戏窗口的旧画面、始终匹配不到当前句（魔法少女ノ魔女裁判） | — | t3/manual-calibration-screen-retry | 12-03 | 在做 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）图鉴按本地化键显示官方中文、修正段落与标题排版 | #1677、#1678 | t3/naninovel-official-translation-codex、t3/naninovel-catalog-typography-codex | 12-03 | 等合并 |
 | 魚魚棟 · Claude | 阅读层日文默认字体从 MS Gothic 换成随包自带的 Noto Sans JP，旧默认值迁移一次，手选的不动 | — | t3/reader-default-noto-jp | 12-03 | 在做 |
