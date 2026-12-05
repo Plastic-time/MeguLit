@@ -32,11 +32,16 @@ function Upload-ReleaseAssets($release, [object[]]$files, [switch]$StagedHotfix)
       if ($proxy -and -not $proxy.IsBypassed($uri)) { $request.systemProxies[$server] = $proxy.GetProxy($uri).AbsoluteUri }
     }
   }
-  # Windows PowerShell 5.1 can replace non-ASCII labels/paths on native stdin even with a local $OutputEncoding.
+  # The request goes through a UTF-8 file, not native stdin: on a code page 65001 console Windows PowerShell 5.1 puts a
+  # UTF-8 BOM before anything it pipes to a native command (1.4.33: the base64 no longer decoded and no upload started).
   $json = $request | ConvertTo-Json -Compress -Depth 4
-  [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)) |
-    & node --use-env-proxy --use-system-ca (Join-Path $PSScriptRoot 'release-upload.mjs') | ForEach-Object { Write-Host $_ }
-  if ($LASTEXITCODE -ne 0) { throw 'Asset upload stopped. See the asset, attempt and failure above; the verified files can be reused.' }
+  $requestFile = Join-Path ([IO.Path]::GetTempPath()) ('megulit-upload-' + [guid]::NewGuid().ToString('N') + '.json')
+  [IO.File]::WriteAllText($requestFile, $json, (New-Object System.Text.UTF8Encoding $false))
+  try {
+    & node --use-env-proxy --use-system-ca (Join-Path $PSScriptRoot 'release-upload.mjs') $requestFile | ForEach-Object { Write-Host $_ }
+    $uploadExit = $LASTEXITCODE
+  } finally { Remove-Item -LiteralPath $requestFile -Force -ErrorAction SilentlyContinue }
+  if ($uploadExit -ne 0) { throw 'Asset upload stopped. See the asset, attempt and failure above; the verified files can be reused.' }
 }
 
 function Complete-DraftRelease($release, [object[]]$files, [switch]$KeepDraft) {
