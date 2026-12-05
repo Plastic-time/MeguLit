@@ -50,7 +50,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 书架里外观设置不生效（点读框、Alt+T 一直实色）、语音页音量/语速滑条太短 | — | t3/reader-controls-appearance | 12-06 | 在做 |
 | 魚魚棟 · Claude | 书架阅读页控件合并：底部胶囊和右下角阅读菜单合成一套 | — | t3/shelf-reader-controls | 12-06 | 在做 |
 | 魚魚棟 · Claude | 点读卡顶部操作区重排、整句结构拆解改紧凑（游戏和书架共用） | — | t3/lookup-card-layout | 12-06 | 在做 |
-| 魚魚棟 · Claude | 书架书籍详情页重排：封面改成游戏详情页同款镭射卡（cardify 抽成 holo-card.js 共用），标题区信息成组、毛玻璃主按钮、美化分类下拉，下半部分照游戏详情页（简介+评分左、资料栏右），评分按地区标注、没收录的来源不占位，关联哔哩哔哩漫画收进评分卡「…」 | — | t3/bookshelf-detail-laser-card | 12-06 | 在做 |
+| 魚魚棟 · Claude | 书架书籍详情页重排：封面改成游戏详情页同款镭射卡（cardify 抽成 holo-card.js 共用），标题区信息成组、毛玻璃主按钮、美化分类下拉，下半部分照游戏详情页（简介+评分左、资料栏右），评分按地区标注、没收录的来源不占位，关联哔哩哔哩漫画收进评分卡「…」 | — | t3/bookshelf-detail-laser-card | 12-06 | 等 CI #1898 |
 | 魚魚棟 · Claude | 系列合集页重排：头部封面／标题／统计成组，管理合集改为开关，作品卡只留版本和安装状态，排序与移出放进管理模式 | — | t3/collection-page-redesign | 12-06 | 等 CI #1887 |
 | Codex | WebView2 目录占用导致启动失败，恢复孤儿进程并关闭失败开屏 | — | t3/webview-profile-busy | 12-06 | 草稿 PR #1890，交互退出待复核 |
 | 魚魚棟 · Claude | 书架首页控件重做：加书 / 发现（搜小说漫画导入）做成顶部带文字的主入口，搜索、排序、视图并进顶部工具栏，空书架引导，去掉右下角图标条，教程同步 | — | t3/bookshelf-discover-import-controls | 12-06 | 等 CI #1886 |
