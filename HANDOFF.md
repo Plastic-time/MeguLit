@@ -43,7 +43,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex | 排查并修复完整更新多源下载首次 SHA-256 校验失败 | — | t3/fix-update-restart-failure | 12-05 | 在做 |
+| Codex | 排查并修复完整更新多源下载首次 SHA-256 校验失败 | — | t3/fix-update-restart-failure | 12-05 | 等 CI #1866 |
 | 魚魚棟 · Codex | 发版资源上传无进度、断线恢复和元数据提交后的保存包续用 | — | t3/release-upload-resilience | 12-05 | 在做 |
 | 魚魚棟 · Claude | 个人主页资料卡原地编辑（点签名 / 背景 / 头像 / 昵称直接改，游戏区＋添加），空背景引导，统计和最喜欢的游戏按内容铺满 | — | t3/profile-card-editor-layout | 12-05 | 等 CI #1853 |
 | 魚魚棟 · Claude | 游戏库「我的网盘 / NAS」入口放到工具栏，外部连接界面重做（引导页、面包屑、下载队列、失败原因） | #1814 #1852 | t3/remote-library-ui | 12-05 | 等 CI |
