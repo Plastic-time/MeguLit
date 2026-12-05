@@ -46,13 +46,12 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（叠在 #1907 上） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927（叠在 #1907 上） |
+| 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（含未合并的 #1904；隐藏 WebView 取整章） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927 |
 | Codex | KAG、Siglus、Ren’Py 逐句窗口及 NScripter 整本语义恢复 | — | t3/kag-line-window、t3/siglus-line-window、t3/renpy-line-window、t3/nscripter-ep1-scenes | 12-06 | #1921、#1925 等合并；#1923 暂停，整本 473/48280，立绘宏仍丢窗口状态；Siglus 暂停，正文换框待验证 |
 | Codex | 剧本逐句消息窗口排版、读取器审计与 NScripter / TyranoScript 回放 | — | t3/script-layout-audit、t3/nscripter-script-window、t3/tyrano-script-window | 12-06 | 等 CI #1918、#1919、#1920 |
-| 魚魚棟 · Claude | 网文阅读页「阅读主题」：5 亮 5 暗权威配色（Pantone 年度色、Dulux Colour Awards、Material 暗色、日本传统色）+ 自定义主题（叠在 #1907 上） | — | t3/novel-reader-themes | 12-06 | 等 CI #1917（叠在 #1907 上） |
+| 魚魚棟 · Claude | 网文阅读页「阅读主题」：5 亮 5 暗权威配色（Pantone 年度色、Dulux Colour Awards、Material 暗色、日本传统色）+ 自定义主题 | — | t3/novel-reader-themes | 12-06 | 等 CI #1917 |
 | Codex | Artemis IET 正文字号和行高随游戏配置 | — | t3/artemis-game-font-size | 12-06 | 等 CI #1916 |
 | Codex | 书籍评分接入日英社区与短评翻译 | — | t3/global-book-community-reviews | 12-06 | 等 CI #1903 |
-| 魚魚棟 · Claude | 网文日中对照阅读页做成书：真实书本（2.5D 翻页）/ 瀑布流 / 普通文档三种模式、翻页方向、竖横排、各模式独立排版与字体、沉浸式控件层替代胶囊；哔哩轻小说插图另开 PR | — | t3/novel-reader-book-layout | 12-06 | 等 CI #1907；插图 PR 待开 |
 | 魚魚棟 · Claude | 书架里外观设置不生效（点读框、Alt+T 一直实色）、语音页音量/语速滑条太短 | — | t3/reader-controls-appearance | 12-06 | 在做 |
 | 魚魚棟 · Claude | 设置 → 外观与主页重新整理：常用项在前、少用颜色收进「更多外观选项」；页面玻璃改成全局预设（清透/标准/浓郁/自定义）加按页面单独调整，旧每页数值自动迁移；滑条数值改成可输入的小胶囊 | — | t3/appearance-settings-layout | 12-06 | 等 CI（#1911） |
 | 魚魚棟 · Claude | 书架阅读页控件合并：底部胶囊和右下角阅读菜单合成一套 | — | t3/shelf-reader-controls | 12-06 | 在做 |
