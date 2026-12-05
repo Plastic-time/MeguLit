@@ -245,7 +245,11 @@
         const jp = sentence.getBoundingClientRect(), gap = Math.max(4, tr.height * .2);
         const upperEdge = Math.min(bottom, jp.top - gap), lowerEdge = Math.max(top, rb.top, jp.bottom + gap);
         const aboveRoom = Math.floor(upperEdge - top), belowRoom = Math.floor(bottom - lowerEdge);
-        const above = rb.height <= aboveRoom || aboveRoom >= belowRoom;
+        /* 2026-12-06 (owner: 「给译文加个滚轮可以上下滚不就行了 不使用自适应的话 这全游戏通用吧」): with 译文超出窗口边缘自动缩小 off
+           the translation keeps the user's size under its Japanese and scrolls there wherever one row fits inside the game; only
+           where not even one row fits there does it go above as before (never out of the window) */
+        const oneRow = Math.ceil(parseFloat(getComputedStyle(parts[0] || row).lineHeight) || 20);
+        const above = (autoShrink() || belowRoom < oneRow) && (rb.height <= aboveRoom || aboveRoom >= belowRoom);
         const room = above ? aboveRoom : belowRoom;
         if (room > 0) {
           if (rb.height > room) {

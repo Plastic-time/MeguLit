@@ -41,14 +41,27 @@
      released the anchor and the reader stood on its own place, stayed on the next lines, which text-place.js places itself. The rules never
      apply to a line text-place.js places or anchors (it fits those against the work area itself) */
   const own=':not(.megulit-anchored):not(.megulit-placed)';
+  const measured='html body.megulit-gal-bound'+own+' .sentence-window.megulit-hook-reader.megulit-engine-font:not(.megulit-ocr-notice):not(.megulit-dialogue-band):not(.megulit-island-page)';
   const band=' .sentence-window.megulit-hook-reader.megulit-dialogue-band .megulit-cn-output[data-state=ready]';
   css.textContent=
+   // The measured pitch already includes the game's leading. The reader otherwise adds half its default leading as margins.
+   measured+'{--megulit-gal-jp-size:var(--megulit-engine-font-size)}'+
+   measured+'.megulit-engine-pitch .sentence-text{line-height:var(--megulit-engine-row-height)!important;margin-block:0!important}'+
+   // Ruby layout measures its minimum pitch before it paints the readings on these bases.
+   measured+'.megulit-engine-pitch .sentence-text.megulit-furigana:has(.megulit-ruby-base){line-height:max(calc(var(--megulit-engine-row-height) * 1em),var(--megulit-ruby-floor,0px))!important}'+
+   'html body.megulit-gal-bound'+band+',html body.megulit-gal-bound'+own+' .sentence-window.megulit-hook-reader:not(.megulit-island-page):not(.megulit-ocr-notice) .megulit-cn-output[data-state=ready]{'+
+    '-webkit-text-stroke-width:calc(var(--megulit-gal-cn-stroke,var(--megulit-cn-stroke,0px)) * var(--megulit-fit,1))!important;'+
+    'letter-spacing:calc(var(--megulit-gal-cn-spacing,0px) * var(--megulit-fit,1))!important}'+
    'html body.megulit-gal-bound'+band+'{min-height:0!important;font-size:calc(var(--megulit-gal-cn-size,24px) * var(--megulit-fit,1))!important}'+
    'html body.megulit-gal-bound.megulit-fit-room'+band+'{max-height:var(--megulit-fit-room)!important;overflow-y:auto!important}'+
    'html body.megulit-gal-bound.megulit-cn-above .sentence-window.megulit-hook-reader .megulit-cn-row{translate:0 var(--megulit-cn-offset)!important}'+
    'html body.megulit-gal-bound'+own+' .megulit-hook-reader:not(.megulit-island-page):not(.megulit-ocr-notice) .megulit-cn-output[data-state=ready]{min-height:0!important}'+
    'html body.megulit-gal-bound.megulit-fit-on'+own+' .sentence-window:not(.megulit-island-page) .megulit-cn-output{font-size:calc(var(--megulit-gal-cn-size,24px) * var(--megulit-fit,1))!important}'+
    'html body.megulit-gal-bound.megulit-fit-up'+own+' .sentence-window:not(.megulit-island-page){top:calc(var(--megulit-reader-y,0px) + var(--megulit-fit-shift,0px))!important}'+
+   /* placement.translationAbove false: what the translation gives up, in order, before it runs over the box's lower edge */
+   'html body.megulit-gal-bound.megulit-fit-tight'+own+' .sentence-window.megulit-hook-reader:not(.megulit-island-page) .megulit-cn-row{line-height:1.2!important}'+
+   'html body.megulit-gal-bound.megulit-fit-tight'+own+' .sentence-window.megulit-hook-reader:not(.megulit-island-page) .megulit-cn-output{line-height:1.2!important;padding-block:calc((.45 + var(--megulit-translation-line-offset,0)) * .5em)!important}'+
+   'html body.megulit-gal-bound.megulit-fit-wide'+own+' .sentence-window.megulit-hook-reader:not(.megulit-island-page) .megulit-cn-row{width:var(--megulit-fit-wide-width)!important;max-width:none!important}'+
    'html body.megulit-gal-bound.megulit-fit-room'+own+' .sentence-window:not(.megulit-island-page) .megulit-cn-output{min-height:0!important;max-height:var(--megulit-fit-room,4em)!important;overflow-y:auto!important;overscroll-behavior:contain}'+
    /* 2026-12-06 (QQ, ピオフィオーレの晩鐘 -Ricordo-: 「中文字幕的范围好小，不像日文可以一整行」, 「译文换行宽度」 had no effect): the reader's own box
       took 译文换行宽度 nowhere, so the translation always wrapped at the Japanese box's width (60 % of the client there). A width the user
@@ -56,8 +69,24 @@
       Japanese's left edge, inside the client */
    'html body.megulit-gal-bound.megulit-cn-user-width'+own+' .sentence-window.megulit-hook-reader:not(.megulit-island-page) .megulit-cn-row{width:var(--megulit-cn-user-width)!important;max-width:none!important}'+
    'html body.megulit-gal-bound'+own+' .sentence-window.megulit-ocr-notice{translate:0 var(--notice-shift,0px)!important;box-sizing:border-box!important;max-height:var(--notice-height)!important;overflow-y:auto!important;overscroll-behavior:contain}';
+  /* 2026-12-06 (owner: 译文放不下时在日文下方滚动; 「用边缘渐隐 … 不要滚动条 太出戏」): a translation that scrolls has no scroll bar;
+     its top edge fades while there is more above and its bottom edge while there is more below (the 对话记录 list fades the same
+     way, backlog.js), and the whole box takes the wheel (gaps between characters included; interaction.js keeps it from the game).
+     Every reader path: this box and text-place.js rows */
+  const fade='linear-gradient(to bottom,var(--megulit-fade-top,#000),#000 .9em,#000 calc(100% - .9em),var(--megulit-fade-bottom,#000))';
+  css.textContent+='html body.megulit-gal-bound :is(.megulit-cn-output,.megulit-cn-row){scrollbar-width:none}'+
+   'html body.megulit-gal-bound :is(.megulit-cn-output,.megulit-cn-row)::-webkit-scrollbar{display:none}'+
+   'html body.megulit-gal-bound :is(.megulit-cn-output,.megulit-cn-row)[data-scroll]{pointer-events:auto;-webkit-mask-image:'+fade+';mask-image:'+fade+'}'+
+   'html body.megulit-gal-bound :is(.megulit-cn-output,.megulit-cn-row)[data-fade-top]{--megulit-fade-top:transparent}'+
+   'html body.megulit-gal-bound :is(.megulit-cn-output,.megulit-cn-row)[data-more]{--megulit-fade-bottom:transparent}';
   (d.head||d.documentElement).append(css);
-  let fit=1,shift=0,room=0,cnOffset=0,line='',frame=0,clientGeometry='';
+  const flag=(n,k,on)=>{if(on!==n.hasAttribute(k))n.toggleAttribute(k,on);};
+  const more=n=>{if(!n?.matches?.('.megulit-cn-output,.megulit-cn-row'))return;const s=w.getComputedStyle(n),scroll=(s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+1;
+   flag(n,'data-scroll',scroll);flag(n,'data-fade-top',scroll&&n.scrollTop>1);flag(n,'data-more',scroll&&n.scrollHeight-n.clientHeight-n.scrollTop>2);};
+  d.addEventListener?.('scroll',e=>more(e.target),true);
+  /* a translation that changes starts at its top (a reused box keeps the old one's scroll position otherwise) */
+  const moreAll=()=>{for(const n of d.querySelectorAll('.sentence-window .megulit-cn-output,.sentence-window .megulit-cn-row')){const text=n.textContent;if(n.__megulitScrollText!==text){n.__megulitScrollText=text;if(n.scrollTop)n.scrollTop=0;}more(n);}};
+  let fit=1,shift=0,room=0,cnOffset=0,line='',frame=0,clientGeometry='',tight=false,wide=false;
   let notice=false,noticeWindow=null,noticeShift=0,blockRow=null;
   const main=()=>{
    const windows=[...d.querySelectorAll('.sentence-window:not(.megulit-island-page):not([hidden])')];
@@ -75,7 +104,8 @@
    w.__megulitHitRegionsRefresh?.();
   }
   function clearBlock(){if(blockRow){blockRow.classList.remove('megulit-fit-block');blockRow=null;}}
-  function reset(){clearNotice();clearBlock();if(fit===1&&shift===0&&room===0&&cnOffset===0)return;fit=1;shift=0;room=0;cnOffset=0;set();}
+  function reset(){clearNotice();clearBlock();relax(false,false);if(fit===1&&shift===0&&room===0&&cnOffset===0)return;fit=1;shift=0;room=0;cnOffset=0;set();}
+  function relax(t,wd){tight=t;wide=wd;d.body.classList.toggle('megulit-fit-tight',t);d.body.classList.toggle('megulit-fit-wide',wd);}
   // OCR joins the paragraphs of an opening notice into one screen. Place the whole clickable block inside the client.
   function fitNotice(win,client){
    if(noticeWindow!==win){clearNotice();noticeWindow=win;}
@@ -96,23 +126,27 @@
    return Number.isFinite(top)?{top,bottom,jp:Number.isFinite(jt)?{top:jt,bottom:jb}:null}:null;}
   // The pending translation reserves space using earlier lines. It is not the height of this translation.
   // Measure the actual output at its live width, with the Japanese already pinned in normal flow.
-  function fitTranslation(cn,limit,win,client){
+  function fitTranslation(cn,limit,win,client,engineBox){
    let next=1,cap=0,offset=0;
    const cnRow=cn?.closest('.megulit-cn-row');
-   clearBlock();
+   clearBlock();relax(false,false);
    if(cn?.dataset.state==='ready'&&!cn.hidden&&cn.textContent.trim()&&cn.getClientRects().length){
     if(fit===1&&cnOffset===0&&shift===0&&room===0&&cn.getBoundingClientRect().bottom<=limit)return;
     const base=parseFloat(w.getComputedStyle(cn).getPropertyValue('--megulit-gal-cn-size'));
     if(!(base>0))return;
     const inline=cn.style;
-    const saved=['font-size','min-height','max-height'].map(k=>[k,inline.getPropertyValue(k),inline.getPropertyPriority(k)]);
+    const saved=['font-size','--megulit-fit','min-height','max-height'].map(k=>[k,inline.getPropertyValue(k),inline.getPropertyPriority(k)]);
+    /* measuring lifts the height cap, which would put a scrolled translation back at its top on every frame */
+    const scrolledTo=cn.scrollTop;
     try{
      inline.setProperty('min-height','0','important');inline.setProperty('max-height','none','important');
      const measureAt=scale=>{
+      inline.setProperty('--megulit-fit',String(scale));
       inline.setProperty('font-size',base*scale+'px','important');
       return cn.getBoundingClientRect();
      };
-     const min=b.galPreferences?.()?.translationAutoShrink===false?1:MIN;
+     const prefs=b.galPreferences?.()||{};
+     let min=prefs.translationAutoShrink===false?1:MIN;
      // A non-replaced inline cannot be translated or scrolled. Keep inline wrapping
      // while it fits, then measure only the overflowing translation as its own block.
      const inlineFlow=cnRow&&w.getComputedStyle(cn).display==='inline';
@@ -121,7 +155,17 @@
      const at=limit+(inlineFlow&&!blockRow?0:cnOffset);
      const full=measureAt(1);
      if(full.bottom>at){
-      const smallest=measureAt(min);
+      let smallest=measureAt(min);
+      // In the game's own dialogue box, prefer a complete translation below the original
+      // when a size supported by the reader can fit it. Otherwise keep the usual scrolling size.
+      if(engineBox&&min===MIN&&smallest.bottom>at){
+       const floor=12/prefs.translationSize;
+       if(floor<min){
+        const compact=measureAt(floor);
+        if(compact.bottom<=at){min=floor;smallest=compact;}
+        else measureAt(min);
+       }
+      }
       if(smallest.bottom>at){
        next=min;
        const below=Math.max(0,Math.floor(at-smallest.top));
@@ -134,6 +178,8 @@
         if(plate&&full.left<plate.right&&full.right>plate.left&&upperEdge>plate.top-MARGIN&&upperEdge-full.height<plate.bottom+MARGIN)
          upperEdge=plate.top-MARGIN;
         const above=Math.max(0,Math.floor(upperEdge-Math.max(0,client.top)-MARGIN));
+        /* (with 译文超出窗口边缘自动缩小 off the translation keeps the user's size and, where one row fits under its Japanese, scrolls
+           there: the branch above. Where not even one row fits inside the game it goes above, never out of the window) */
         if(above>below){
          // At the top there can be room for the user's full font size.
          const rect=full.height<=above?full:smallest;
@@ -144,7 +190,7 @@
        }
       }else{
        // Line breaks are discrete. A ratio of box heights can skip a larger size that still fits.
-       let low=Math.round(MIN*1000),high=1000;
+       let low=min*1000,high=1000;
        while(high-low>1){
         const mid=Math.floor((low+high)/2);
         if(measureAt(mid/1000).bottom<=at)low=mid;else high=mid;
@@ -152,9 +198,46 @@
        next=low/1000;
       }
      }
-    }finally{for(const [k,v,p] of saved){if(v)inline.setProperty(k,v,p);else inline.removeProperty(k);}}
+     /* 2026-12-06 (owner, ピオフィオーレの晩鐘 -Ricordo-（晚钟物语）: 「译文怎么飞上面去了」; 「这都是开启自适应才会这样的」): with
+        placement.translationAbove false the translation never goes above its Japanese. When the rule above would move it there (or,
+        with 译文超出窗口边缘自动缩小 on, make it smaller than 55 % of the Japanese size), it stays under it: with that switch on it is
+        made smaller down to that floor, then its rows closer, then its rows as wide as the client allows; what is still left runs over
+        the box's lower edge. With it off it keeps the user's size, spacing and width */
+     if(w.MeguLitProfile?.get?.('placement.translationAbove',true)===false){
+      const jp=parseFloat(w.getComputedStyle(win.querySelector('.sentence-text')).fontSize)||base;
+      const floor=Math.min(1,Math.max(.05,.55*jp/base));
+      if(offset!==0||prefs.translationAutoShrink!==false&&next<floor-.001){
+       offset=0;cap=0;next=1;
+       if(prefs.translationAutoShrink!==false){
+        const largest=(floor)=>{if(measureAt(1).bottom<=at)return 1;if(measureAt(floor).bottom>at)return 0;
+         let low=Math.round(floor*1000),high=1000;while(high-low>1){const mid=Math.floor((low+high)/2);if(measureAt(mid/1000).bottom<=at)low=mid;else high=mid;}return low/1000;};
+        const left=(cnRow||cn).getBoundingClientRect().left;
+        d.documentElement.style.setProperty('--megulit-fit-wide-width',Math.max(80,Math.floor(client.right-left-MARGIN*2))+'px');
+        let found=0;
+        for(const [t,wd] of [[false,false],[true,false],[true,true]]){relax(t,wd);found=largest(floor);if(found)break;}
+        /* the floor itself runs out of the game picture: the reader's smallest readable size (12 px), and what is still left scrolls
+           under the Japanese; never above it and never out of sight */
+        if(!found){const least=Math.min(floor,12/(prefs.translationSize||base));found=largest(least);
+         if(!found){const at0=measureAt(least);const below=Math.max(0,Math.floor(at-at0.top));found=least;cap=below>=(parseFloat(w.getComputedStyle(cn).lineHeight)||base*least)?below:0;}}
+        next=found;
+       }
+      }
+     }
+    }finally{for(const [k,v,p] of saved){if(v)inline.setProperty(k,v,p);else inline.removeProperty(k);}if(scrolledTo&&cn.scrollTop!==scrolledTo)cn.scrollTop=scrolledTo;}
    }
    if(next!==fit||shift!==0||cap!==room||offset!==cnOffset){fit=next;shift=0;room=cap;cnOffset=offset;set();}
+  }
+  let dialogueMetrics=null;
+  // Apply the engine's em only to ordinary dialogue in the reader box. Real glyph placement owns its own metrics.
+  function applyDialogueMetrics(win,info,dpr) {
+   const prefs=b.galPreferences?.()||{}, m=dialogueMetrics;
+   const follow=m && prefs.sizeSource!=='user' && prefs.autoGameStyle!==false;
+   win.classList.toggle('megulit-engine-font',!!follow);
+   win.classList.toggle('megulit-engine-pitch',!!follow && prefs.lineHeight==null);
+   if(!follow)return;
+   const size=m.size*(prefs.autoScale===false?1280:info.clientWidth/dpr)/m.width;
+   win.style.setProperty('--megulit-engine-font-size',size+'px');
+   win.style.setProperty('--megulit-engine-row-height',String(m.step/m.size));
   }
   let userWidth=0;
   function wrapWidth(win,info,dpr){
@@ -173,13 +256,16 @@
    const placed=d.body.classList.contains('megulit-placed'), anchored=d.body.classList.contains('megulit-anchored')||b.textPlaceOwns?.()===true;
    if(placed||(anchored&&!win?.classList.contains('megulit-dialogue-band'))){reset();return;}/* 2026-11-20 (user, CHAOS;CHILD: 「译文为啥都这么小」): a line anchored on the game's own place is fitted by text-place.js against the monitor's work area (translation at most 15 % smaller); fitting it again to the game client shrank two-row sentences' translation to 60 % */
    const info=b.galLayoutInfo?.();if(!win||!info||!(info.clientHeight>0))return;
-   const dpr=Math.max(.5,Number(w.devicePixelRatio)||1),client={top:info.clientY/dpr,bottom:(info.clientY+info.clientHeight)/dpr};
+   const dpr=Math.max(.5,Number(w.devicePixelRatio)||1),client={top:info.clientY/dpr,bottom:(info.clientY+info.clientHeight)/dpr,left:info.clientX/dpr,right:(info.clientX+info.clientWidth)/dpr};
    const geometry=[info.clientX,info.clientY,info.clientWidth,info.clientHeight,dpr].join(':');
    if(geometry!==clientGeometry){clientGeometry=geometry;reset();}
+   if(win.classList.contains('megulit-hook-reader'))applyDialogueMetrics(win,info,dpr);
    if(notice){fitNotice(win,client);return;}
    if(win.classList.contains('megulit-hook-reader')&&win.querySelector('.sentence-text')){
     wrapWidth(win,info,dpr);
-    fitTranslation(win.querySelector('.megulit-cn-output'),Math.min(client.bottom,w.innerHeight)-MARGIN,win,client);return;
+    const engineBox=win.matches(measured);
+    const inset=engineBox?Math.max(MARGIN,parseFloat(w.getComputedStyle(win).paddingInlineStart)||0):MARGIN;
+    fitTranslation(win.querySelector('.megulit-cn-output'),Math.min(client.bottom,w.innerHeight)-inset,win,client,engineBox);return;
    }
    /* measured with the current shift taken out, so moving up is decided again from the real place */
    const m=measure(win);if(!m)return;const box={top:m.top-shift,bottom:m.bottom-shift};
@@ -192,7 +278,7 @@
    const nf=Math.min(fit,p.fit),ns=Math.min(shift,p.shift),nr=Math.max(room,nextRoom);
    if(nf!==fit||ns!==shift||nr!==room){fit=nf;shift=ns;room=nr;set();schedule();}
   }
-  function schedule(){if(!frame)frame=(w.requestAnimationFrame||(f=>setTimeout(f,16)))(check);}
+  function schedule(){if(!frame)frame=(w.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{check();moreAll();});}
   const ro=w.ResizeObserver?new w.ResizeObserver(schedule):null;let watched=null;
   const content=w.MutationObserver?new w.MutationObserver(schedule):null;
   const watch=()=>{const win=main();if(win!==watched){
@@ -202,8 +288,11 @@
   }};
   const before=b.galStatus;
   b.galStatus=m=>{before?.(m);if(!m||typeof m!=='object')return;
+   if(m.type==='gameClosed'||m.bound===false)dialogueMetrics=null;
+   else if(Object.hasOwn(m,'hookDialogueMetrics'))dialogueMetrics=m.hookDialogueMetrics;
    if(m.type==='gameClosed'||m.hookSource===null){notice=false;line='';reset();}
-   if(typeof m.hookSource==='string'&&m.hookSource!==line){line=m.hookSource;reset();notice=false;}
+   /* a new line starts its translation at the top */
+   if(typeof m.hookSource==='string'&&m.hookSource!==line){line=m.hookSource;reset();notice=false;for(const n of d.querySelectorAll('.sentence-window .megulit-cn-output,.sentence-window .megulit-cn-row'))if(n.scrollTop)n.scrollTop=0;}
    if(typeof m.hookSource==='string'&&typeof m.hookSourceOrigin==='string'){
     const next=m.hookSourceOrigin==='ocr'&&line.includes('\n');
     if(next!==notice){notice=next;reset();}
