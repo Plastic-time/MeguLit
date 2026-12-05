@@ -46,6 +46,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| Codex | Artemis IET 正文字号和行高随游戏配置 | — | t3/artemis-game-font-size | 12-06 | 在做 |
 | Codex | 书籍评分接入日英社区与短评翻译 | — | t3/global-book-community-reviews | 12-06 | 等 CI #1903 |
 | 魚魚棟 · Claude | 网文日中对照阅读页做成书：真实书本（2.5D 翻页）/ 瀑布流 / 普通文档三种模式、翻页方向、竖横排、各模式独立排版与字体、沉浸式控件层替代胶囊；哔哩轻小说插图另开 PR | — | t3/novel-reader-book-layout | 12-06 | 等 CI #1907；插图 PR 待开 |
 | 魚魚棟 · Claude | 书架里外观设置不生效（点读框、Alt+T 一直实色）、语音页音量/语速滑条太短 | — | t3/reader-controls-appearance | 12-06 | 在做 |
