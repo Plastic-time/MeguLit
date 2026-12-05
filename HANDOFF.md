@@ -54,11 +54,10 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 书架书籍详情页重排：封面改成游戏详情页同款镭射卡（cardify 抽成 holo-card.js 共用），标题区信息成组、毛玻璃主按钮、美化分类下拉，下半部分照游戏详情页（简介+评分左、资料栏右），评分按地区标注、没收录的来源不占位，关联哔哩哔哩漫画收进评分卡「…」 | — | t3/bookshelf-detail-laser-card | 12-06 | 等 CI #1898 |
 | 魚魚棟 · Claude | 系列合集页重排：头部封面／标题／统计成组，管理合集改为开关，作品卡只留版本和安装状态，排序与移出放进管理模式 | — | t3/collection-page-redesign | 12-06 | 等 CI #1887 |
 | Codex | WebView2 启动目录占用、已有首页激活与开屏退出 | — | t3/webview-profile-busy | 12-06 | 等 CI #1890 |
-| 魚魚棟 · Claude | 书架首页控件重做：加书 / 发现（搜小说漫画导入）做成顶部带文字的主入口，搜索、排序、视图并进顶部工具栏，空书架引导，去掉右下角图标条，教程同步 | — | t3/bookshelf-discover-import-controls | 12-06 | 等 CI #1886 |
 | 魚魚棟 · Claude | 「发现」书页导入书架 + 待读书（#1889）；哔哩轻小说正文「中文版没读到」修复（#1892）；去掉单独哔哩来源、作品等待页 / 作品页 / 配对卡 / 目录重排（#1900）；哔哩验证码后备（#1904） | — | t3/discover-book-import-flow、t3/linovelib-chapter-language、t3/discover-web-redesign、t3/linovelib-captcha | 12-06 | 在做 |
 | 魚魚棟 · Claude | 书架统一搜索 + 下载管理：书架搜索框同时搜本地、联网书源、自建书库，同一作品按来源/版本分组显示；点本地直接读、点联网直接导入，封面 iOS 式进度环，书架出现占位；工具栏下载管理器（并行、暂停/取消/重试、重启后恢复） | — | t3/unified-book-search（#1905 草稿，叠在 #1895 #1889 上）、t3/unified-book-downloads（#1906 草稿，叠在 #1905 上） | 12-06 | 等依赖合并 |
-| 魚魚棟 · Claude | 书架流视图：书莫名被选中抽出、选中的书放不回去（再点 / 点空白 / Esc 收回），书架流排版重做 | — | t3/bookshelf-flow-select | 12-06 | 等 CI #1895（叠在 #1886 上） |
-| 魚魚棟 · Claude | 书架顶部筛选：类型 / 题材 / 状态收进搜索框旁的筛选面板（不常驻），筛选控件做成书架和统一搜索共用的组件 web/novel-filter.js | — | t3/bookshelf-filter-panel | 12-06 | 等 CI #1901（叠在 #1895 上） |
+| 魚魚棟 · Claude | 书架顶部筛选：类型 / 题材 / 状态收进搜索框旁的筛选面板（不常驻），筛选控件做成书架和统一搜索共用的组件 web/novel-filter.js | — | t3/bookshelf-filter-panel | 12-06 | 等 CI #1901 |
+| 魚魚棟 · Claude | 学习统计：同一本书同一个词的重复查词去重窗口按整秒算只有 1~2 秒（#1901 CI 偶发 lookups:2），改成满 2 秒，测试固定时钟 | — | t3/lookup-dedupe-window | 12-06 | 等 CI #1909 |
 | Codex | 排查剧情中按 Alt+T 返回标题、阅读层保留旧句 | — | t3/alt-t-input-isolation | 12-06 | 暂停：隔离桌面无法确认剧情画面，待可验证的现场或日志 |
 | Codex | WHITE ALBUM2（白色相簿2）原文显示异常诊断与验收 | #1872 | t3/wa2-text-overlay-fix | 12-05 | 在做 |
 | Codex | 排查 Alt+T 自动提示词人物建议追加偶发失败，验证资料晚到与点击时序 | — | t3/alt-t-prompt-race | 12-05 | 已复现测试点击落空，等 CI #1871 |
