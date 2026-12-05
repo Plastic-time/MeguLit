@@ -46,7 +46,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex | KAG、Siglus、Ren’Py 逐句窗口及 NScripter 整本语义恢复 | — | t3/kag-line-window、t3/siglus-line-window、t3/renpy-line-window、t3/nscripter-ep1-scenes | 12-06 | 在做 |
+| Codex | KAG、Siglus、Ren’Py 逐句窗口及 NScripter 整本语义恢复 | — | t3/kag-line-window、t3/siglus-line-window、t3/renpy-line-window、t3/nscripter-ep1-scenes | 12-06 | 等评审 #1921、#1925；#1923 草稿，整本覆盖待修；Siglus 暂停：两版均未确认可回放的正文切换 |
 | Codex | 剧本逐句消息窗口排版、读取器审计与 NScripter / TyranoScript 回放 | — | t3/script-layout-audit、t3/nscripter-script-window、t3/tyrano-script-window | 12-06 | 等 CI #1918、#1919、#1920 |
 | 魚魚棟 · Claude | 网文阅读页「阅读主题」：5 亮 5 暗权威配色（Pantone 年度色、Dulux Colour Awards、Material 暗色、日本传统色）+ 自定义主题（叠在 #1907 上） | — | t3/novel-reader-themes | 12-06 | 等 CI #1917（叠在 #1907 上） |
 | Codex | Artemis IET 正文字号和行高随游戏配置 | — | t3/artemis-game-font-size | 12-06 | 等 CI #1916 |
