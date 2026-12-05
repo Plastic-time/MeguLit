@@ -65,7 +65,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 学习统计：同一本书同一个词的重复查词去重窗口按整秒算只有 1~2 秒（#1901 CI 偶发 lookups:2），改成满 2 秒，测试固定时钟 | — | t3/lookup-dedupe-window | 12-06 | 等 CI #1909 |
 | Codex | 排查剧情中按 Alt+T 返回标题、阅读层保留旧句 | — | t3/alt-t-input-isolation | 12-06 | 暂停：隔离桌面无法确认剧情画面，待可验证的现场或日志 |
 | Codex | WHITE ALBUM2（白色相簿2）原文显示异常诊断与验收 | #1872 | t3/wa2-text-overlay-fix | 12-05 | 在做 |
-| 魚魚棟 · Claude | WHITE ALBUM2（白色相簿2）回归：固定 EmbedLeaf、首句隐藏、回写判断、联接目录汉化配对、片头字幕轨 | #1929 #1930 #1931 #1932 | t3/wa2-writeback-reply、t3/wa2-first-line-stream、t3/wa2-opening-monologue、t3/text-source-junction | 12-06 | PR 已开，等 CI 与实机 |
+| 魚魚棟 · Claude | WHITE ALBUM2（白色相簿2）回归：固定 EmbedLeaf、首句隐藏、回写判断、联接目录汉化配对、片头字幕轨 | #1929 #1930 #1931 #1932 | t3/wa2-writeback-reply、t3/wa2-first-line-stream、t3/wa2-opening-monologue、t3/text-source-junction | 12-06 | 实机通过（主屏读档、新游戏、片头），#1929→#1930→#1931 叠层、#1932 独立，等 CI |
 | Codex | 排查 Alt+T 自动提示词人物建议追加偶发失败，验证资料晚到与点击时序 | — | t3/alt-t-prompt-race | 12-05 | 已复现测试点击落空，等 CI #1871 |
 | Codex | 排查并修复完整更新多源下载首次 SHA-256 校验失败 | — | t3/fix-update-restart-failure | 12-05 | 等 CI #1866 |
 | 魚魚棟 · Codex | 发版资源上传无进度、断线恢复和元数据提交后的保存包续用 | — | t3/release-upload-resilience | 12-05 | 等 CI #1869 |
