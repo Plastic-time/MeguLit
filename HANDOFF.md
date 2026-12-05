@@ -45,7 +45,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex | 排查剧情中按 Alt+T 返回标题、阅读层保留旧句 | — | t3/alt-t-input-isolation | 12-06 | 在做 |
+| Codex | 排查剧情中按 Alt+T 返回标题、阅读层保留旧句 | — | t3/alt-t-input-isolation | 12-06 | 暂停：隔离桌面无法确认剧情画面，待可验证的现场或日志 |
 | Codex | WHITE ALBUM2（白色相簿2）原文显示异常诊断与验收 | #1872 | t3/wa2-text-overlay-fix | 12-05 | 在做 |
 | Codex | 排查 Alt+T 自动提示词人物建议追加偶发失败，验证资料晚到与点击时序 | — | t3/alt-t-prompt-race | 12-05 | 已复现测试点击落空，等 CI #1871 |
 | Codex | 排查并修复完整更新多源下载首次 SHA-256 校验失败 | — | t3/fix-update-restart-failure | 12-05 | 等 CI #1866 |
