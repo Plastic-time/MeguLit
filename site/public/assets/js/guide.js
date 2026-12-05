@@ -7,10 +7,11 @@
 const T = (zh, ja, en) => ({ zh, ja, en });
 const k = s => `<kbd>${s}</kbd>`;
 
+// the "how to tell it works" line in the welcome notice: what a working game looks like, in one sentence
 export const OK = T(
-  `<b>怎样才算适配成功？</b>开游戏，推进到有对话的地方 → 按 ${k('Alt')} + ${k('T')} 打开菜单，点「校准」→「校准当前句」→ 再推进几句。看到游戏文本框里的原文被<b>完整替换</b>成译文（注音在上），就成功了`,
-  `<b>ちゃんと動いているかの確認</b>：ゲームを起動してセリフまで進める → ${k('Alt')} + ${k('T')} でメニューを開き「校正」→「現在の文を校正」→ さらに数行進める。ゲームのテキスト枠の原文が<b>きれいに置き換わって</b>いれば成功です`,
-  `<b>How to tell it works:</b> start the game and reach a line of dialogue → press ${k('Alt')} + ${k('T')}, choose Calibrate → Calibrate current line → advance a few more lines. When the game's own text box shows the line <b>fully replaced</b> (readings on top), you're set`,
+  '<b>怎样才算适配成功</b>游戏里的原文不见了，显示出来的字都是对的，点一下能查词，就是适配好了',
+  '<b>うまく動いているかの目安</b>ゲームの原文が消えて、表示される文字が正しく、クリックで単語を調べられれば成功です',
+  '<b>How to tell it works</b> the game’s own text is gone, the words shown in its place are right, and clicking one looks it up',
 );
 
 export const STEPS = [
