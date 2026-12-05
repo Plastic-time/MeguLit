@@ -159,7 +159,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 字幕拖动后记住位置 + 快捷键恢复跟随原文位置（QQ 12-05） | — | t3/subtitle-drag-remember | 12-06 | PR #1897 待 CI |
 | 魚魚棟 · Claude | 热键主键漏进游戏轮询的按键状态（晚钟物语 Alt+T 回开头，QQ 12-05）：店主已定键盘钩子方案 | — | t3/hotkey-key-leak | 12-06 | PR #1896 待 CI |
 | 魚魚棟 · Claude | 晚钟物语 seed 登记名牌区域，上移译文不压名牌（QQ 12-05） | — | t3/piofiore-dialogue-area | 12-06 | PR #1908 待 CI |
-| 魚魚棟 · Claude | 游戏软重置（按 T 回开头）、全屏菜单、片头 logo 时阅读层留旧句（ピオフィオーレの晩鐘 -Ricordo-（晚钟物语），Artemis IET）：钩子上报脚本标签对消息层的显隐 / 销毁 / 重启 | — | t3/artemis-dialog-layer-state | 12-06 | 在做：钩子、桥接、阅读层已接通，回放测试已写，排队等实机 |
+| 魚魚棟 · Claude | 游戏软重置（按 T 回开头）、全屏菜单、片头 logo 时阅读层留旧句（ピオフィオーレの晩鐘 -Ricordo-（晚钟物语），Artemis IET）：钩子上报脚本标签对消息层的显隐 / 销毁 / 重启 | — | t3/artemis-dialog-layer-state | 12-06 | PR #1928 待 CI；实机三场景已过（按 T、菜单、logo / 标题），连点六句不误收 |
 | 魚魚棟 · Claude | Artemis 译文不上翻（translationAbove，自适应开才缩小） | — | t3/artemis-translation-below | 12-06 | WIP，#1916 测试冲突未解 |
 | 魚魚棟 · Claude | MeguLit 游戏提示卡弹在主屏而非游戏所在显示器（新游戏提示等） | — | t3/game-screen-cards | 12-06 | PR #1926 等 CI |
 | 魚魚棟 · Claude | 热键被其他程序占用时热键面板提示；回到原文位置默认 Alt+R → Alt+B（NVIDIA 覆盖层占用） | — | t3/hotkey-taken | 12-06 | PR #1922 等 CI |
