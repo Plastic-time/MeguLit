@@ -158,7 +158,9 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 字幕拖动后记住位置 + 快捷键恢复跟随原文位置（QQ 12-05） | — | t3/subtitle-drag-remember | 12-06 | PR #1897 待 CI |
 | 魚魚棟 · Claude | 热键主键漏进游戏轮询的按键状态（晚钟物语 Alt+T 回开头，QQ 12-05）：店主已定键盘钩子方案 | — | t3/hotkey-key-leak | 12-06 | PR #1896 待 CI |
 | 魚魚棟 · Claude | 晚钟物语 seed 登记名牌区域，上移译文不压名牌（QQ 12-05） | — | t3/piofiore-dialogue-area | 12-06 | PR #1908 待 CI |
-| 魚魚棟 · Claude | 游戏软重置 / 回标题后阅读层清空旧句（晚钟物语 Alt+T 引出，各引擎通用） | — | — | 12-06 | 待实机复现（店主占用电脑） |
+| 魚魚棟 · Claude | 游戏软重置（按 T 回开头）后阅读层留旧句：实机已复现，待修（各引擎通用） | — | — | 12-06 | 已复现，未修 |
+| 魚魚棟 · Claude | Artemis 译文不上翻（translationAbove，自适应开才缩小） | — | t3/artemis-translation-below | 12-06 | WIP，#1916 测试冲突未解 |
+| 魚魚棟 · Claude | MeguLit 游戏提示卡弹在主屏而非游戏所在显示器（新游戏提示等） | — | — | 12-06 | 待修 |
 | 魚魚棟 · Claude | 手动校准读到游戏窗口的旧画面、始终匹配不到当前句（魔法少女ノ魔女裁判） | — | t3/manual-calibration-screen-retry | 12-03 | 在做 |
 | Codex | 魔法少女ノ魔女裁判（魔法少女的魔女审判）图鉴按本地化键显示官方中文、修正段落与标题排版 | #1677、#1678 | t3/naninovel-official-translation-codex、t3/naninovel-catalog-typography-codex | 12-03 | 等合并 |
 | 魚魚棟 · Claude | 阅读层日文默认字体从 MS Gothic 换成随包自带的 Noto Sans JP，旧默认值迁移一次，手选的不动 | — | t3/reader-default-noto-jp | 12-03 | 在做 |
