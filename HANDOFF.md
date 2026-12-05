@@ -70,6 +70,10 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | Codex | 发布时沿用纯版本号、更新说明和登记提交之前的主线 CI | — | t3/release-trust-main-ci | 12-05 | 等 CI #1851 |
 | Codex | 日文还原后的本地译文缓存、备份查找与配对状态 | — | t3/restore-translation-pairing | 12-05 | 在做 |
 | Codex | 排查 Windows CI 测试分片的进程竞争，校准调度并连续实测 | — | t3/ci-shard-flakiness | 12-06 | 暂停：#1843 两轮 CI 均通过，实时对白每轮补跑两次，零补跑验收 0/3，保留草稿 |
+| Codex | 官网静止页仅在滚动范围变化时重绘频谱滚动条 | — | fix/site-spectrum-scroll-range | 12-06 | 从 #1843 拆分验证中 |
+| Codex | 隔离假名拼写夹具时钟与 SQLite 建表耗时 | — | test/kana-spelling-fixture-clock | 12-06 | 从 #1843 拆分验证中 |
+| Codex | 隔离回放字体进程查询并避免测量透明文字 | — | fix/replay-fonts-and-transparent-text | 12-06 | 从 #1843 拆分验证中 |
+| Codex | 按实测耗时分四片，在每台 Windows runner 串行运行测试文件 | — | ci/windows-exclusive-file-shards | 12-06 | 从 #1843 拆分验证中 |
 | Codex | 等首页接管原声按钮的悬浮提示后再验证文字 | — | fix/game-voice-tooltip-ready | 12-06 | 等 CI #1910，独立合并 |
 | 魚魚棟 · Claude | 详情页「作品简介」来源下拉首帧是大方框、「更新简介」掉到下一行，数据回来重绘后才变胶囊：详情页每次绘制都套共享下拉；合集详情排序下拉同理 | — | t3/synopsis-select-first-render | 12-05 | 进行中 |
 | Codex | 统一汉化版换回日文工具名称和适用范围说明 | — | fix/jp-restore-naming | 12-05 | 等 CI |
