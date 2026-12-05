@@ -158,7 +158,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 字幕拖动后记住位置 + 快捷键恢复跟随原文位置（QQ 12-05） | — | t3/subtitle-drag-remember | 12-06 | PR #1897 待 CI |
 | 魚魚棟 · Claude | 热键主键漏进游戏轮询的按键状态（晚钟物语 Alt+T 回开头，QQ 12-05）：店主已定键盘钩子方案 | — | t3/hotkey-key-leak | 12-06 | PR #1896 待 CI |
 | 魚魚棟 · Claude | 晚钟物语 seed 登记名牌区域，上移译文不压名牌（QQ 12-05） | — | t3/piofiore-dialogue-area | 12-06 | PR #1908 待 CI |
-| 魚魚棟 · Claude | 游戏软重置（按 T 回开头）后阅读层留旧句 | — | t3/iet-dialog-scene-reset | 12-06 | 在做：Artemis IET 消息窗口状态 |
+| 魚魚棟 · Claude | 游戏软重置（按 T 回开头）后阅读层留旧句 | — | t3/iet-dialog-scene-reset | 12-06 | 暂停：已定位 IET 消息层开关，现有文本钩子不传状态，待接运行时事件 |
 | 魚魚棟 · Claude | Artemis 译文不上翻（translationAbove，自适应开才缩小） | — | t3/artemis-translation-below | 12-06 | WIP，#1916 测试冲突未解 |
 | 魚魚棟 · Claude | MeguLit 游戏提示卡弹在主屏而非游戏所在显示器（新游戏提示等） | — | — | 12-06 | 待修 |
 | 魚魚棟 · Claude | 手动校准读到游戏窗口的旧画面、始终匹配不到当前句（魔法少女ノ魔女裁判） | — | t3/manual-calibration-screen-retry | 12-03 | 在做 |
