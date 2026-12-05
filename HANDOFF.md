@@ -47,7 +47,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | 魚魚棟 · Claude | 阅读层：译文区闪黑色长方块（沉浸模式模糊译文糊成黑条）；只剩译文的回写误判归 #1929 | — | t3/reader-overlay-visibility-flicker | 12-06 | 等 CI #1933 |
-| 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（含未合并的 #1904；隐藏 WebView 取整章） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927 |
+| 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（隐藏 WebView 取整章） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927 |
 | Codex | KAG、Siglus、Ren’Py 逐句窗口及 NScripter 整本语义恢复 | — | t3/kag-line-window、t3/siglus-line-window、t3/renpy-line-window、t3/nscripter-ep1-scenes | 12-06 | #1921、#1925 等合并；#1923 暂停，整本 473/48280，立绘宏仍丢窗口状态；Siglus 暂停，正文换框待验证 |
 | Codex | 剧本逐句消息窗口排版、读取器审计与 NScripter / TyranoScript 回放 | — | t3/script-layout-audit、t3/nscripter-script-window、t3/tyrano-script-window | 12-06 | 等 CI #1918、#1919、#1920 |
 | 魚魚棟 · Claude | 网文阅读页「阅读主题」：5 亮 5 暗权威配色（Pantone 年度色、Dulux Colour Awards、Material 暗色、日本传统色）+ 自定义主题 | — | t3/novel-reader-themes | 12-06 | 等 CI #1917 |
