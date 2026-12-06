@@ -31,7 +31,9 @@ public static partial class HookBridge {
    if (step.TryGetValue("draw", out text)) {
     answer = null;
     OnEmbedAnswer((string)text, printer);
-    messages.WriteLine(Json.Serialize(new {type = "draw", text = (string)text, hidden = !String.IsNullOrEmpty(answer)}));
+    // the bridge's own messages reach this writer from its output thread (Emit -> DrainOutput, under OutputGate): a line written
+    // here takes the same gate, or the two interleave inside one line
+    lock (OutputGate) messages.WriteLine(Json.Serialize(new {type = "draw", text = (string)text, hidden = !String.IsNullOrEmpty(answer)}));
    } else if (step.TryGetValue("packet", out text)) {
     OnOutput(code, "EmbedArtemis", printer, (string)text);
     DrainOutput();
@@ -42,6 +44,6 @@ public static partial class HookBridge {
    }
   }
   DrainOutput();
-  Console.Write(messages.ToString());
+  lock (OutputGate) Console.Write(messages.ToString());
  }
 }
