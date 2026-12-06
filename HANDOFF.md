@@ -46,6 +46,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 设置页按「常规与外观」重排：特效、翻译、辞典、查词、语音、文字与注音、内嵌、沉浸、位置、游戏内面板；个人主页去掉空标题栏；账号区分昵称与登录 ID | — | t3/compact-settings-panels | 12-06 | 在做 |
 | Codex | 网文书本阅读的汉化正篇配对、逐句补译与配图 | — | t3/bilibili-translation-alignment | 12-06 | 等 CI #1941 |
 | Codex | 自定义图书源识别内置目录并校验保存地址 | — | t3/custom-book-source-support | 12-06 | 等 CI #1940 |
 | Codex | 排查并修复主窗口弹窗关闭按钮焦点环测试偶发失败 | — | t3/focus-ring-flake-fix | 12-06 | 暂停：四倍 CPU 降速仍有截图差异，草稿 #1935 |
