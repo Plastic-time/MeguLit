@@ -47,7 +47,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
 | Codex | 网文书本阅读的汉化正篇配对、逐句补译与配图 | — | t3/bilibili-translation-alignment | 12-06 | 在做 |
-| Codex | 自定义图书源识别内置目录并校验保存地址 | — | t3/custom-book-source-support | 12-06 | 在做 |
+| Codex | 自定义图书源识别内置目录并校验保存地址 | — | t3/custom-book-source-support | 12-06 | 等 CI #1940 |
 | Codex | 排查并修复主窗口弹窗关闭按钮焦点环测试偶发失败 | — | t3/focus-ring-flake-fix | 12-06 | 暂停：四倍 CPU 降速仍有截图差异，草稿 #1935 |
 | 魚魚棟 · Claude | 阅读层：译文区闪黑色长方块（沉浸模式模糊译文糊成黑条）；只剩译文的回写误判归 #1929 | — | t3/reader-overlay-visibility-flicker | 12-06 | 等 CI #1933 |
 | 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（隐藏 WebView 取整章） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927 |
