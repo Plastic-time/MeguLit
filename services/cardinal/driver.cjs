@@ -56,9 +56,12 @@ const providers=require(path.join(REPO,'core','providers.cjs'));
 providers.createTranslationService=()=>({setKey(){},hasKey(){return true;},observeSource(){},clearContext(){},lookup:async()=>null,translate:async text=>(scenario.translations||{})[text]||('中文：'+text)});
 let measureTime=null;const stamp=()=>measureTime?measureTime():performance.now();
 function fakeProc(name){const p=new EventEmitter();p.stdout=new PassThrough();p.stdin=new PassThrough();p.exitCode=null;p.pid=90000+Math.floor(Math.random()*999);p.kill=()=>{p.exitCode=0;p.emit('exit',0);};p.sent=[];let buf='';
- p.stdin.on('data',d=>{buf+=String(d);let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);try{p.sent.push({at:stamp(),m:JSON.parse(line)});}catch{}}});
+ p.stdin.on('data',d=>{buf+=String(d);let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);try{const x={at:stamp(),m:JSON.parse(line)};p.sent.push(x);p.onSent?.(x);}catch{}}});
  p.line=o=>p.stdout.write(JSON.stringify(o)+'\n');p.name=name;return p;}
 const gwb=fakeProc('GalWindowBridge');let hookSpawned=0;
+/* When the page asked for its hit regions (its own clock): services/cardinal/dom-sampler.cjs pairHitRegions */
+const regionSends=[];
+gwb.onSent=x=>{if(x.m.type!=='hitRegions')return;const key=JSON.stringify(x.m.regions),i=regionSends.findIndex(s=>s.key===key);if(i<0)return;x.pageAt=regionSends[i].at;regionSends.splice(0,i+1);};
 /* HookBridge: a new process per start (core/hook-native.cjs start), the newest one gets the timeline's lines. Like the real bridge it
    says it is alive every second (hookHeartbeat). With models on it also follows core's hide switch (see the MODEL above) */
 const hbs=[];let hideOn=false;const hbAll={sent:[]};const hidden=require('../../core/cardinal/native-hide.cjs').collector({modeled:models});
@@ -85,7 +88,13 @@ const replayLearning={installed:()=>false,status:require(path.join(REPO,'core','
  request:async()=>{throw Error('LEARNING_NOT_INSTALLED');},readings:{resolve:t=>t},adaptResult:r=>r,progress:{stage:'idle'}};
 runtime.learning=()=>replayLearning;
 const bridge=require(path.join(REPO,'services','bridge.cjs'));
+const readerReady=Promise.withResolvers();
+let startupPhase='before document creation';
 async function service(request){
+ if(request.action==='reader_health'){
+  startupPhase=request.phase;
+  if(startupPhase==='ready'&&!request.error)readerReady.resolve();
+ }
  if(request.action==='reader_attach'){
   const r=await runtime.call(request),reader=runtime.reader;
   // The tape identifies the game, but owns no live process or installed font
@@ -106,11 +115,13 @@ function serve(url){let u;try{u=new URL(url);}catch{return 'abort';}if(/^(data|b
  if(u.host==='ipc.localhost')return {status:200,body:'null',headers:{'content-type':'application/json','Tauri-Response':'ok'}};
  return 'abort';}
 return (async()=>{
- const out={work,models,errors:[],console:[],samples:[],sourceEpisodes:[],marks:[],hookSpawned:0,gwbSent:[],hbSent:[],events:[],control:[],choiceOffers:[],screenChoices:[],hidden:{lines:0,visible:0},krkr:{clears:0,choice:[],cfg:null}};let krkr=null,lastLine=null,browser=null;
+ const out={work,models,errors:[],console:[],lateFiles:[],samples:[],sourceEpisodes:[],marks:[],hookSpawned:0,gwbSent:[],hbSent:[],events:[],control:[],choiceOffers:[],screenChoices:[],hidden:{lines:0,visible:0},krkr:{clears:0,choice:[],cfg:null}};let krkr=null,lastLine=null,browser=null;
  const modelCall=fn=>{try{fn();}catch(e){out.krkr.error=String(e?.message||e).slice(0,300);krkr=false;}};
- let disposal=null,stopRequested=false;
+ let disposal=null,stopRequested=false,observer=null;
  const finish=()=>{if(disposal)return disposal;disposal=(async()=>{
   try{runtime.reader?.gal?.stop?.();}catch{}try{runtime.reader?.stop?.();}catch{}
+  await observer?.close();
+  out.samples.sort((a,b)=>a.at-b.at);
   await browser?.close().catch(error=>{out.errors.push('browser cleanup: '+String(error?.message||error).slice(0,400));out.cleanupFailure=error.cleanupFailure||{browserPid:browser?.pid||null,processClosed:false,reason:String(error?.message||error)};});
   if(!process.env.MEGULIT_REPLAY_KEEP&&!out.cleanupFailure)try{fs.rmSync(work,{recursive:true,force:true});}catch(error){out.cleanupFailure={profile:work,processClosed:true,reason:'driver-work-cleanup: '+error.message};}
   out.cleanupComplete=!out.cleanupFailure;
@@ -122,37 +133,63 @@ return (async()=>{
   browser=await require('./cdp.cjs').launch({viewport:scenario.viewport||{width:1920,height:1080}});
   if(stopRequested)throw Error('replay interrupted before reader setup');
   page=browser.page;
-  page.route(url=>{const r=serve(url);if(r&&r!=='abort'&&r.status>=400&&out.console.length<200)out.console.push('http '+r.status+' '+url.slice(0,160));return r;});
+  page.route(url=>{const r=serve(url);/* files the page asked for once the timeline ran */if(measureTime&&r&&r!=='abort'&&out.lateFiles.length<200)out.lateFiles.push({url:url.slice(0,160),bytes:r.body?.length||0});if(r&&r!=='abort'&&r.status>=400&&out.console.length<200)out.console.push('http '+r.status+' '+url.slice(0,160));return r;});
   page.on('console',m=>{if(['error','warning'].includes(m.type())&&out.console.length<200)out.console.push(m.type()+': '+m.text().slice(0,300));});
   page.on('pageerror',e=>out.errors.push(String(e.stack||e).slice(0,600)));
-  await page.exposeFunction('__replayInvoke',async json=>{const {cmd,args}=JSON.parse(json);try{
+  await page.exposeFunction('__replayInvoke',async json=>{const {cmd,args,at}=JSON.parse(json);
+   {const m=cmd==='service'&&args?.request?.action==='reader_message'?args.request.message:null;if(m?.type==='galHitRegions'&&Number.isFinite(at)&&regionSends.length<4096)regionSends.push({at,key:JSON.stringify(m.regions)});}
+   try{
     if(cmd==='service')return JSON.stringify({ok:await service(args.request)});
     if(cmd==='reader_connect')return JSON.stringify({ok:await service({action:'reader_attach',pid:process.pid,hwnd:'1234'})});
     return JSON.stringify({ok:null});}catch(e){return JSON.stringify({error:String(e&&e.message||e)});}});
   await page.addInitScript(()=>{const cbs=new Map();let n=1;
    const internal={transformCallback(fn){const id=n++;cbs.set(id,fn);return id;},unregisterCallback(id){cbs.delete(id);},runCallback(id,v){cbs.get(id)?.(v);},callbacks:cbs,
-    invoke:async(cmd,args={})=>{if(cmd==='plugin:event|listen'){window.__replayHandler=args.handler;return 1;}const r=JSON.parse(await window.__replayInvoke(JSON.stringify({cmd,args})));if(r.error)throw Error(r.error);return r.ok;}};
+    invoke:async(cmd,args={})=>{if(cmd==='plugin:event|listen'){window.__replayHandler=args.handler;return 1;}const r=JSON.parse(await window.__replayInvoke(JSON.stringify({cmd,args,at:performance.timeOrigin+performance.now()})));if(r.error)throw Error(r.error);return r.ok;}};
    Object.defineProperty(window,'__TAURI_INTERNALS__',{value:internal,configurable:true});
    window.__replayEvent=m=>{const id=window.__replayHandler;if(id)cbs.get(id)?.({payload:m});};});
-  await page.goto('http://tauri.localhost/reader/index.html');
-  try{await page.waitForFunction(()=>window.__MEGULIT_READER_READY__===true,null,{timeout:30000});}catch(e){out.errors.push('not ready: '+await page.evaluate(()=>document.querySelector('#reader-status')?.textContent).catch(()=>'?'));const f=path.join(root,'logs','reader-startup.log');if(fs.existsSync(f))out.errors.push(fs.readFileSync(f,'utf8').slice(-1500));throw e;}
+  // Bootstrap reports ready after installing the modules and applying the saved preferences.
+  // An unrelated pending resource can hold Page.loadEventFired past that point.
+  try{await page.goto('http://tauri.localhost/reader/index.html',30000,readerReady.promise);}
+  catch(e){out.errors.push('reader startup ('+startupPhase+'): '+e.message);const f=path.join(root,'logs','reader-startup.log');if(fs.existsSync(f))out.errors.push(fs.readFileSync(f,'utf8').slice(-1500));throw e;}
   for(const m of early.splice(0))await page.evaluate(m=>window.__replayEvent(m),m).catch(()=>{});
   await page.addScriptTag({path:path.join(REPO,'web','reader','replay-probe.js')});
   /* ---- the timeline: bridge lines at their recorded times (gaps over maxGap shortened) ---- */
+  const DomSampler=require('./dom-sampler.cjs');
+  /* scenario.before: page scripts run to completion before the timeline, for the state the recording started in that its
+     steps do not carry (fata-morgana: the owner's reader had already opened Alt+T in that binding) */
+  for(const script of scenario.before||[])await page.evaluate('('+script+')()',undefined,30000);
+  if(scenario.sampleEvery){
+   // The recording starts mid-session. Load every bundled face the page declares before the timeline: here a
+   // font file is a Fetch.fulfillRequest of its whole body in base64 (NotoSerifJP 6 MB, first used after the
+   // dialogue's calibration), which held this thread 50-63 ms and the browser's answer to the DOM sampler while
+   // the page itself was idle (CI, 2026-12-06). The app serves these files from disk, not over DevTools.
+   await page.evaluate(async()=>{
+    await Promise.all([...document.fonts].filter(face=>face.status==='unloaded').map(face=>face.load().catch(()=>{})));
+    // Bootstrap sets ready after applying preferences. Let Edge paint that initial
+    // surface before the first recorded bridge event changes it to a bound game.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   });
+   observer=await DomSampler.connect(page.c.ws.url,scenario.sampleEvery);
+  }
+  /* scenario.fontLoads: count the system font families this renderer loads from here on (Chromium trace: FontProxy::LoadFamily,
+     dwrite / fonts), so a test can show the bound reader's first frames load none (web/reader/font-warmup.js) */
+  let fontTrace=null;
+  if(scenario.fontLoads){const loads=[],complete=Promise.withResolvers();
+   page.c.on('Tracing.dataCollected',p=>{for(const e of p.value||[])if(e.ph==='X'&&e.name==='FontProxy::LoadFamily')loads.push(e);});
+   page.c.on('Tracing.tracingComplete',()=>complete.resolve());
+   await page.c.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{includedCategories:['dwrite','fonts'],excludedCategories:['*']}});
+   fontTrace={loads,complete:complete.promise};}
   const Timing=require('../../core/cardinal/timing.cjs'),timing=Timing.recorder({sampleMs:scenario.sampleEvery}),elapsed=timing.elapsed,t0=timing.origin;out.t0=timing.wallOrigin;measureTime=()=>t0+elapsed();let clock=0;const maxGap=scenario.maxGap||2500;
-  let prevT=null,sampling=!!scenario.sampleEvery;
+  observer?.start(t0,out.samples,gwb.sent);
+  let prevT=null;
   const hits=()=>(gwb.sent.filter(x=>x.m.type==='hitRegions').at(-1)?.m.regions)||[];
-  /* a sampler beside the timeline: what the page shows every sampleEvery ms (flashes between two marks) */
-  /* how late the replay ran (a busy PC stretches it and the scores would blame the reader): each step's start past its time, each sample's gap past sampleEvery */
-
-  const sampler=(async()=>{while(sampling){const s=await page.evaluate(()=>window.__replayProbe()).catch(()=>null);const at=timing.sample(!!s&&typeof s==='object'&&!Array.isArray(s)&&!s.error);if(s){s.mark='tick';s.watch=true;s.at=at;s.hitRegions=hits();s.src=s.hookSource;out.samples.push(s);}await sleep(scenario.sampleEvery);}})();
   /* scenario.attachSettleMs: the reader settles (its profile, the hide route) after the attach before the first line, as on the player's
      PC where the reader is up long before the game says anything */
   let settled=!scenario.attachSettleMs,identityChecked=false;
   for(const [stepIndex,step] of scenario.steps.entries()){
    if(!settled&&step.hb?.type==='hookSource'){settled=true;clock+=scenario.attachSettleMs;}
    if(step.t!=null){if(prevT!=null){const gap=Math.min(maxGap,Math.max(0,step.t-prevT));clock+=gap;}prevT=step.t;let wait=clock-elapsed();while(wait>0){await sleep(wait);wait=clock-elapsed();}timing.step(stepIndex,clock);}
-   if(scenario.sessionIdentity&&!identityChecked&&step.hb?.type==='hookSource'){identityChecked=true;if(!require('./identity.cjs').profileMatches(scenario.sessionIdentity,runtime.reader?.gal?.profile)){sampling=false;await sampler;out.deferred=true;out.errors.push('CARDINAL_IDENTITY_PROFILE');return;}}
+   if(scenario.sessionIdentity&&!identityChecked&&step.hb?.type==='hookSource'){identityChecked=true;if(!require('./identity.cjs').profileMatches(scenario.sessionIdentity,runtime.reader?.gal?.profile)){out.deferred=true;out.errors.push('CARDINAL_IDENTITY_PROFILE');return;}}
    /* 2026-11-26 the game-side model by engine: KiriKiri's script (models on: a timeline from logs), YU-RIS, BGI, or the generic one
       that models nothing (a tape of any other engine; a KiriKiri tape, whose bridge records are the game side already) */
    if(step.gwb?.type==='bound'&&!engineModel&&!krkr){const E=require(path.join(REPO,'tools','reader-replay','engine-models.cjs'));let kind=E.pick({engine:scenario.game?.engine,threads:scenario.steps.find(x=>x.hb?.type==='hookThreads')?.hb.hookThreads});if(kind==='generic'&&models)kind='krkr';
@@ -174,7 +211,12 @@ return (async()=>{
   }
   /* the last line stays on screen a moment, so it is measured like the others */
   if(scenario.tailMs)await sleep(scenario.tailMs);
-  sampling=false;await sampler;out.timing=timing.finish();measureTime=null;out.lag=Timing.statistics(out.timing.steps,out.timing.probes,scenario.sampleEvery).lag;
+  await observer?.stop();
+  if(observer)out.hitRegionOrder=observer.pairHitRegions(gwb.sent)?'page':'arrival';
+  if(fontTrace){await page.c.send('Tracing.end');await fontTrace.complete;out.fontLoads=fontTrace.loads.length;}
+  out.timing=timing.finish();measureTime=null;
+  observer?.addEvidence(out.timing);
+  out.lag=Timing.statistics(out.timing.steps,out.timing.probes,scenario.sampleEvery).lag;
   if(scenario.sessionIdentity&&!require('./identity.cjs').profileMatches(scenario.sessionIdentity,runtime.reader?.gal?.profile)){out.deferred=true;out.errors.push('CARDINAL_IDENTITY_PROFILE');return;}
   {const dir=path.join(process.env.TEMP,'MeguLit','draw');const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>/^\d+\.txt$/.test(f)):[];out.control.push({mark:'end',files:files.map(f=>({name:f,text:fs.readFileSync(path.join(dir,f)).slice(2).toString('utf16le')}))});}
   out.model=engineModel?engineModel.summary():krkr?{name:'krkr',label:'KiriKiri 模型',cfg:{...krkr.st.cfg},bad:out.krkr.error?[out.krkr.error]:[]}:krkr===false?{name:'krkr',label:'KiriKiri 模型（出错已关）',bad:[String(out.krkr.error||'')]}:{name:'generic',label:'通用模型',bad:[]};if(out.modelError)out.model.bad=[...(out.model.bad||[]),'model error: '+out.modelError];

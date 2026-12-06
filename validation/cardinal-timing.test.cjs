@@ -42,13 +42,103 @@ test('binding a recorded game updates the reader fonts without looking up its ol
  assert.ok(out.events.some(e=>e.type==='fonts'),'the reader reported its font selection at bind');
  assert.equal(fs.existsSync(marker),false,'recorded PIDs must not resolve to processes on this host');
 });
-test('the actual driver sampler records successful and failed probe timings through the shared recorder',async()=>{
- const source=fs.readFileSync(require.resolve('../services/cardinal/driver.cjs'),'utf8'),start=source.indexOf('const sampler=(async()=>'),end=source.indexOf('/* scenario.attachSettleMs',start),sampler=source.slice(start,end);
- assert.ok(start>0&&end>start);const execute=new Function('Timing','probes',`return (async()=>{let clock=0,sampling=true,n=0;const out={samples:[],sourceEpisodes:[]},timing=Timing.recorder({sampleMs:90,now:()=>clock,wallNow:()=>100000+clock}),page={evaluate:async()=>structuredClone(probes[n])},hits=()=>[],scenario={sampleEvery:90},sleep=async ms=>{clock+=ms;if(++n>=probes.length)sampling=false;};timing.step(0,0);${sampler}await sampler;out.t0=timing.wallOrigin;out.timing=timing.finish();out.lag=Timing.statistics(out.timing.steps,out.timing.probes,90).lag;return out;})()`);
- const probes=Array.from({length:4},()=>({glyphs:[],hookSource:'合成の計測本文'})),o=await execute(Timing,probes);assert.equal(Timing.check({steps,o,rules}).reliable,true);assert.deepEqual(o.samples.map(s=>s.at),[0,90,180,270]);assert.equal(o.timing.probes.length,4);
- probes[1]=null;const failed=await execute(Timing,probes);assert.equal(failed.samples.length,3);assert.equal(failed.timing.probes.length,4);assert.equal(failed.timing.probes[1].ok,false);assert.equal(Timing.check({steps,o:failed,rules}).reliable,false);
+test('binding a game and showing its first line loads no system font family in the reader page', async t => {
+ // A family is loaded on the first layout that uses it. The reader preloads the faces it paints once bound
+ // (web/reader/font-warmup.js) before it reports ready, so the first bound frame does not load them.
+ const os=require('node:os'),path=require('node:path');
+ const {replay}=require('../services/cardinal/run.cjs');
+ const {attachSteps}=require('../core/cardinal/timeline.cjs');
+ const work=fs.mkdtempSync(path.join(os.tmpdir(),'cardinal-font-warmup-'));
+ t.after(()=>fs.rmSync(work,{recursive:true,force:true}));
+ const game={pid:42453,exe:path.join(work,'fixture.exe'),title:'Fixture'},text='「おはよう」と彼女は言った。';
+ const steps=[...attachSteps(game,0),{t:400,hb:{type:'hookSource',text,sourceName:'hook',sourceCode:'',hookActive:true}},{t:1600}];
+ const out=await replay({game,steps,models:false,sampleEvery:90,fontLoads:true},{work});
+ assert.deepEqual(out.errors,[]);
+ assert.ok(out.samples.some(s=>s.hookSource===text&&(s.glyphs||[]).some(g=>g.text&&text.includes(g.text))),'the bound reader drew the first line');
+ assert.equal(out.fontLoads,0,'font families loaded after the reader reported ready');
 });
-
+test('a bundled face first used during the replay is not sent over the debugger transport while the timeline runs', async t => {
+ // The replay serves the page's files with Fetch.fulfillRequest; a 6 MB font held the driver and the sampler's reply.
+ const os=require('node:os'),path=require('node:path');
+ const {replay}=require('../services/cardinal/run.cjs');
+ const work=fs.mkdtempSync(path.join(os.tmpdir(),'cardinal-late-font-'));
+ t.after(()=>fs.rmSync(work,{recursive:true,force:true}));
+ const steps=[{t:0,page:String(()=>{const p=document.createElement('p');p.style.fontFamily="'Noto Serif JP'";p.textContent='明朝の台詞';document.body.append(p);})},{t:900}];
+ const out=await replay({game:{exe:'fixture.exe'},steps,sampleEvery:90,tailMs:200},{work});
+ assert.deepEqual(out.errors,[]);
+ assert.ok(out.samples.length>3,'the replay sampled the page');
+ assert.deepEqual(out.lateFiles.filter(f=>/\/fonts\//.test(f.url)),[],'font files served after the timeline started');
+});
+test('a sample is paired with the hit regions the page had asked for when its probe ran', () => {
+ const {pairHitRegions} = require('../services/cardinal/dom-sampler.cjs');
+ const region = x => [{x, y:0, width:10, height:10}];
+ const ticksAt = times => times.map(pageAt => ({pageAt, sample:{hitRegions:region(9)}}));
+ // The page asked for the first regions at 100 and for the second at 300 (its clock). The driver thread was busy and read
+ // the second ones at 5900 (replay clock), after the sample whose probe ran at 320 had arrived from the sampler thread.
+ const sent = [
+  {at:5000, pageAt:100, m:{type:'hitRegions', regions:region(1)}},
+  {at:5900, pageAt:300, m:{type:'hitRegions', regions:region(2)}},
+  {at:5950, m:{type:'layout'}}
+ ];
+ const ticks = ticksAt([50, 150, 320, 400]);
+ assert.equal(pairHitRegions(ticks, sent), true);
+ assert.deepEqual(ticks.map(tick => tick.sample.hitRegions), [[], region(1), region(2), region(2)]);
+ // Without the page clock on every message and every sample, the pairing by arrival is left as it is.
+ const unstamped = ticksAt([50, 150]);
+ assert.equal(pairHitRegions(unstamped, [{at:5000, m:{type:'hitRegions', regions:region(1)}}]), false);
+ assert.deepEqual(unstamped.map(tick => tick.sample.hitRegions), [region(9), region(9)]);
+});
+test('a real replay stamps the hit regions of a bound game with the time the page asked for them', async t => {
+ const os = require('node:os'), path = require('node:path');
+ const {replay} = require('../services/cardinal/run.cjs');
+ const {attachSteps} = require('../core/cardinal/timeline.cjs');
+ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'cardinal-hit-order-'));
+ t.after(() => fs.rmSync(work, {recursive:true, force:true}));
+ const game = {pid:42452, exe:path.join(work, 'fixture.exe'), title:'Fixture'};
+ const o = await replay({game, steps:[...attachSteps(game, 0), {t:1500}], models:false, sampleEvery:90, tailMs:250}, {work});
+ assert.deepEqual(o.errors, []);
+ assert.ok(o.samples.some(sample => sample.mark === 'tick' && sample.hitRegions.length), 'the bound reader asked for hit regions and samples carry them');
+ assert.equal(o.hitRegionOrder, 'page', 'every region message carried the page time, so samples are paired in the page order');
+});
+test('a real replay observes interim dialogue and failed DOM probes while its service thread is busy', async () => {
+ const path=require('node:path'), os=require('node:os');
+ const {replay}=require('../services/cardinal/run.cjs');
+ const work=fs.mkdtempSync(path.join(os.tmpdir(),'cardinal-observer-'));
+ try {
+  // Make the service thread busy just after the DOM has scheduled its changes.
+  const preload=path.join(work,'block-driver.cjs');
+  const timingPath=require.resolve('../core/cardinal/timing.cjs');
+  fs.writeFileSync(preload,`if(require('node:worker_threads').isMainThread) {
+   const timing=require(${JSON.stringify(timingPath)}), original=timing.recorder;
+   timing.recorder=options=>{
+    const clock=original(options), step=clock.step;
+    clock.step=(index,due)=>{step(index,due);if(index===1)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1800);};
+    return clock;
+   };
+  }`);
+  const steps=[{t:0,page:String(()=>{
+   const line=document.createElement('p');
+   document.body.append(line);
+   const read=window.__replayProbe;
+   window.__replayProbe=()=>{
+    if(line.textContent==='失敗')throw Error('fixture probe failed');
+    return {...read(),observedLine:line.textContent};
+   };
+   setTimeout(()=>{line.textContent='途中の台詞';},180);
+   setTimeout(()=>{line.textContent='失敗';},900);
+   setTimeout(()=>{line.textContent='最終行';},1450);
+  })},{t:10},{t:2000}];
+  const env={NODE_OPTIONS:[process.env.NODE_OPTIONS,'--require "'+preload.replaceAll('\\','/')+'"'].filter(Boolean).join(' ')};
+  const o=await replay({game:{exe:'fixture.exe'},steps,sampleEvery:90,tailMs:250},{work,env});
+  assert.deepEqual(o.errors,[]);
+  const ticks=o.samples.filter(s=>s.mark==='tick');
+  assert.ok(ticks.some(s=>s.observedLine==='途中の台詞'),'dialogue visible only while the service thread was busy');
+  assert.ok(ticks.some(s=>s.observedLine==='最終行'),'dialogue visible after the stall');
+  assert.ok(o.timing.probes.some(s=>!s.ok),'the failed DOM observation stays in the timing proof');
+  assert.deepEqual(ticks.map(s=>s.at),o.timing.probes.filter(s=>s.ok).map(s=>s.at));
+  assert.equal(Timing.check({steps,o,rules}).reliable,false);
+ } finally { fs.rmSync(work,{recursive:true,force:true}); }
+});
 
 test('wall-clock jumps cannot mix native log offsets with monotonic DOM or survive pending retry',()=>{
  const normal=output(),good=Timing.check({steps,o:normal,rules});assert.equal(good.reliable,true);

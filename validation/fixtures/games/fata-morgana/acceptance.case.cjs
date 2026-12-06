@@ -20,6 +20,9 @@
     10 no white Japanese that cannot be clicked (every Japanese glyph drawn is inside a hit region)
     11 the control file end to end: profile -> hook-native with the game's real pid -> %TEMP%\MeguLit\draw\<pid>.txt -> the
        script's own reader (native/krkrtext/script.inc st.ctl, through tools/reader-replay/krkr-model.cjs)
+    13 the replay is the owner's session, not a first launch: the tutorial tour (web/reader/modules/onboarding.js, added after
+       the recording) never comes up over it. owner-20261121/data/ui-state.json holds the tour as finished; without it every
+       replay began as a new user and the tour sat over the lines from about 11 s (dialogue) or 30 s (art, advance) to the end
    Models used where the logs cannot carry what a newer build would make the game do (each named in driver.cjs): the script
    reports hidden=1 while core keeps the hide on; the game clears its layer at the click ([cm]) and the script reports it
    (st.clearSent, only with #clearline). MEGULIT_FATA_ACCEPT_OUT=<file> writes the per-check table and the Cardinal scores. */
@@ -47,12 +50,20 @@ module.exports=async ({assert,root,fixture})=>{
    },200);
   },0);
  })});
- function scenario(name,from,to,g,{actions=[],choice=[]}={}){
+ /* 2026-12-06 The calibration at 03:35:49 was not the session's first Alt+T: reader-host.log has the menu open at 03:32:44-03:33:32
+    in the same binding (pid 42452, bound 03:31:30) and again at 03:35:36 and 03:35:46. A page that never opened the menu paid its
+    first-open cost there instead (code compiled on first use: one frame of 130 ms against 92 ms for a later open, local). */
+ const menuOpenedBefore=String(async()=>{
+  const menu=window.__megulitChinese,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),open=()=>document.querySelector('.megulit-cn-dialog[open]:not([data-leaving])');
+  menu.toggleGalMenu();await wait(300);if(!open())throw Error('Alt+T did not open');
+  menu.toggleGalMenu();await wait(600);if(document.querySelector('.megulit-cn-dialog'))throw Error('Alt+T did not close');
+ });
+ function scenario(name,from,to,g,{actions=[],choice=[],before}={}){
   const ex=L.extract(logs,from,to);const t0=Date.parse(from);
   const steps=[...L.attachSteps(g,t0),...L.timeline(ex,g,{actions:[...actions,...choice.map(t=>({t:Date.parse(t),choicePage:t}))]}),{t:Date.parse(to),mark:'end'}];
-  return {name,ex,steps,scenario:{game:g,steps,maxGap:1500,sampleEvery:90}};}
+  return {name,ex,steps,scenario:{game:g,steps,maxGap:1500,sampleEvery:90,before}};}
  const runs=[
-  scenario('dialogue',  '2026-11-21T03:35:30.000Z','2026-11-21T03:36:45.000Z',game(42452,'638994198000000000'),{actions:[calib('2026-11-21T03:35:49.300Z')],choice:['2026-11-21T03:36:30.000Z']}),
+  scenario('dialogue',  '2026-11-21T03:35:30.000Z','2026-11-21T03:36:45.000Z',game(42452,'638994198000000000'),{actions:[calib('2026-11-21T03:35:49.300Z')],choice:['2026-11-21T03:36:30.000Z'],before:[menuOpenedBefore]}),
   scenario('art',       '2026-11-21T03:31:50.000Z','2026-11-21T03:32:32.000Z',game(42452,'638994198000000000')),
   scenario('advance',   '2026-11-21T02:56:30.000Z','2026-11-21T02:58:20.000Z',game(39016,'638994190000000000'))];
  const {replay}=require(path.join(root,'services','cardinal','run.cjs'));
@@ -75,6 +86,17 @@ module.exports=async ({assert,root,fixture})=>{
    const proof=driven?Timing.check({steps:r.steps,o,rules}):null;
    why=!o||!Array.isArray(o.errors)?'no output':o.errors.length?'driver: '+String(o.errors[0]).slice(0,120):!proof.reliable?'timing: '+proof.why+' (step p95 '+Math.round(proof.stepP95||0)+' ms, sample p95 '+Math.round(proof.sampleP95||0)+' ms, gap max '+Math.round(proof.sampleGapMax||0)+' ms)':'';
    if(!why)break;
+   if(driven && o.timing?.probes?.length){
+    const probes=o.timing.probes;
+    let previous=0,largest=0,end=0;
+    for(const probe of probes){
+     if(probe.at-previous>largest){largest=probe.at-previous;end=probe.at;}
+     previous=probe.at;
+    }
+    const step=o.timing.steps.findLast(s=>s.at<=end);
+    const input=r.steps[step?.step];
+    why+='; longest wait '+Math.round(largest)+' ms ending at '+Math.round(end)+' ms, step '+(step?.step??'-')+' '+(input?.gwb?.type||input?.hb?.type||input?.mark||'timer');
+   }
    console.log('# fata acceptance FLAKY-RETRY: '+r.name+' run '+attempt+'/3 was not a fair measurement ('+why+')'+(attempt<3?'; playing it again':'; judged as it is'));
   }
   outs.push({...r,o});}
@@ -118,6 +140,10 @@ module.exports=async ({assert,root,fixture})=>{
   const after=o.samples.filter(s=>during.length&&s.at>during.at(-1).at+600&&s.hookSource&&norm(s.hookSource)!==norm(B)).slice(0,20);
   for(const s of after){if(rowOf(s,A)||rowOf(s,B)){bad.push('@'+s.at+' the cleared page still drawn under 「'+String(s.hookSource).slice(0,10)+'」');break;}}
   put('12',!bad.length,[...new Set(bad)].slice(0,6).join(' | '));}
+ /* 13: no tutorial tour over the owner's session (its words are drawn in elements named mg-tour-*) */
+ {const bad=[];
+  for(const r of outs){const s=r.o.samples.find(s=>(s.glyphs||[]).some(g=>/(^|\s)mg-tour/.test(g.cls+' '+g.parentCls)));if(s)bad.push(r.name+' @'+Math.round(s.at)+' the tour is on screen');}
+  put('13',!bad.length,bad.join(' | '));}
  /* 11: profile -> hook-native (real pid) -> control file -> the script's reader */
  {const r=by.dialogue,o=r.o,f=(o.control.at(-1)?.files||[]).find(x=>x.name==='42452.txt'),cfg=o.krkr.cfg||{};
   const ok=!!f&&/#clearline/.test(f.text)&&/#choiceframe \^選択肢\$/.test(f.text)&&cfg.clear===1&&Array.isArray(cfg.choiceFrames)&&cfg.choiceFrames.length===1&&o.krkr.clears>0;
