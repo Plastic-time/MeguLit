@@ -64,20 +64,42 @@ function parsePage(body, id, cid) {
   if (note && /沒有可閱讀的章節|没有可阅读的章节/.test(text(note[1]))) throw Error('WEBNOVEL_CHAPTER_UNAVAILABLE');
   let truncated = false;
   const blocks = [];
+  /* 插图不一定包在 <p> 里（正文里的插画、「插图」页的彩页常是一串裸 <img>，也可能套在里层 div 里）：
+     正文取到页码栏为止，每张图先换成单独的一段，再和文字一起按原顺序切开。「点击查看完整插图」按钮不是正文 */
+  const start = body.search(/<div\b[^>]*id="TextContent"/i);
+  const end = body.indexOf('<div class="mlfy_page"', start);
+  const content = body.slice(start, end > start ? end : undefined)
+    .replace(/<center\b[^>]*id="show-more-images"[^>]*>[\s\S]*?<\/center>/gi, '')
+    .replace(/<img\b[^>]*>/gi, tag => {
+      const src = imageSource(tag);
+      /* 图前后各断一段：同一个 <p> 里图后面的字成为下一段，不会被丢掉 */
+      return src ? `</p><p>${IMAGE_MARK}${src}</p><p>` : '';
+    });
   /* 最后一段常常没有 </p>，按 <p> 切开 */
-  for (const piece of holder[1].split(/<p\b[^>]*>/i).slice(1)) {
+  for (const piece of content.split(/<p\b[^>]*>/i).slice(1)) {
     const html = piece.replace(/<\/p>[\s\S]*$/i, '');
-    const image = /<img\b[^>]*>/i.exec(html);
-    if (image) {
-      const src = attr(image[0], 'data-src') || attr(image[0], 'src');
-      if (/^https:\/\//.test(src)) blocks.push({ t: 'img', src });
-      continue;
-    }
+    if (html.startsWith(IMAGE_MARK)) { blocks.push({ t: 'img', src: html.slice(IMAGE_MARK.length) }); continue; }
     let plain = text(html);
     if (TRUNCATED.test(plain)) { truncated = true; plain = plain.replace(TRUNCATED, '').trim(); }
     if (plain) blocks.push({ t: 'p', text: plain });
   }
-  return { title, blocks, truncated, ...parseNavigation(body, id, cid) };
+  /* 「点击查看完整插图」按钮在、插图块却没给：非浏览器请求拿不到这一页的插图 */
+  const imagesHidden = /id="show-more-images"/i.test(body) && !/id="hidden-images"/i.test(body);
+  return { title, blocks, truncated, imagesHidden, ...parseNavigation(body, id, cid) };
+}
+
+/* 正文里图片换成的占位段落的开头（不会出现在真正的正文里） */
+const IMAGE_MARK = '\u0001img:';
+/* 懒加载的图把真地址放在 data-src / data-original，src 是占位图；协议相对和站内相对地址补全 */
+function imageSource(tag) {
+  for (const name of ['data-src', 'data-original', 'src']) {
+    let src = attr(tag, name).trim();
+    if (!src) continue;
+    if (src.startsWith('//')) src = 'https:' + src;
+    else if (src.startsWith('/')) src = ORIGIN + src;
+    if (/^https:\/\/[^/]+\/\S+\.(?:jpe?g|png|webp|gif)(?:[?#]\S*)?$/i.test(src) && !/\/images\/[^/]*(?:no|loading|blank)[^/]*$/i.test(src)) return src;
+  }
+  return '';
 }
 
 function parseNavigation(body, id, cid) {
@@ -155,6 +177,7 @@ function create(fetcher, { cookie = () => '' } = {}) {
       const blocks = [];
       let title = '';
       let truncated = false;
+      let imagesHidden = false;
       let page = 1;
       let route = '';
       for (; page <= MAX_PAGES; page++) {
@@ -170,12 +193,13 @@ function create(fetcher, { cookie = () => '' } = {}) {
         const parsed = fetched.body;
         title ||= parsed.title;
         truncated ||= parsed.truncated;
+        imagesHidden ||= parsed.imagesHidden;
         /* 页尾被截断时补一个占位，对齐时知道这里缺了内容 */
         blocks.push(...parsed.blocks);
         if (parsed.truncated) blocks.push({ t: 'gap' });
         if (!parsed.nextPage) break;
       }
-      return { title, blocks, url: `${ORIGIN}/novel/${id}/${cid}.html`, route, complete: !truncated, id: cid };
+      return { title, blocks, url: `${ORIGIN}/novel/${id}/${cid}.html`, route, complete: !truncated, imagesHidden, id: cid };
     },
     /* 目录里 javascript:cid(0) 的章：读前一章最后一页的「下一页」 */
     async resolve(id, chapters, index) {
@@ -191,4 +215,4 @@ function create(fetcher, { cookie = () => '' } = {}) {
   return api;
 }
 
-module.exports = { create, parseBook, parseCatalog, parsePage, parseAuthor, bookIdOf, SITE, LANGUAGE };
+module.exports = { create, parseBook, parseCatalog, parsePage, parseAuthor, bookIdOf, imageSource, SITE, LANGUAGE };

@@ -498,6 +498,15 @@ export function mountWebNovel(host, { api, invoke, locale = 'zh', esc, toast, on
       result = await load();
       if (!alive || ticket !== request || view !== 'read' || !book) return;
     }
+    /* 哔哩轻小说对 HTTP 只给前几段、不给插图块：用隐藏 WebView 取整章存进缓存，再取一次就是完整的 */
+    if (result.browser?.length && await wholeChapters(result.browser)) {
+      if (!alive || ticket !== request || view !== 'read' || !book) return;
+      result = await load();
+      if (!alive || ticket !== request || view !== 'read' || !book) return;
+    }
+    /* 插图取回来再排（书本模式要按图的宽高决定整页还是跨页），这期间还算在加载 */
+    await localPictures(result);
+    if (!alive || ticket !== request || view !== 'read' || !book) return;
     reading.loading = false;
     book.loading(false);
     if (result.error) {
@@ -514,6 +523,60 @@ export function mountWebNovel(host, { api, invoke, locale = 'zh', esc, toast, on
     saveProgress(index);
     fillMissing();
     watchEnd();
+  }
+
+  /* 隐藏 WebView 取整章（desktop/src/linovelib_verify.rs 的 page，和验证码共用一个窗口、profile、UA、代理）：
+     一页一页取，页与页之间停一下；要验证码时走验证小窗；取到的各页交给服务解析并按章缓存。返回是否存进了新内容 */
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function wholeChapters(jobs) {
+    if (!invoke) return false;
+    let saved = false;
+    const proxy = jobs.some(job => job.viaProxy) ? (await api('novel_source_config', { operation: 'get' }).catch(() => ({}))).proxy || '' : '';
+    const page = url => invoke('linovelib_verify', { operation: 'page', url, proxy }).catch(() => null);
+    try {
+      for (const job of jobs) {
+        const pages = [];
+        let url = job.url;
+        for (let n = 0; n < 12 && url; n++) {
+          if (n) await pause(1500);
+          let got = await page(url);
+          if (got?.state === 'captcha') {
+            const failure = { error: 'WEBNOVEL_CHALLENGE', url, attempts: job.viaProxy ? [{ route: 'proxy', reason: 'challenge' }] : [] };
+            if (!(await solveLinovelibChallenge({ api, invoke, esc, w, failure }))) return saved;
+            got = await page(url);
+          }
+          if (got?.state !== 'page' || !got.html) break;
+          pages.push(got.html);
+          /* 同一章的下一页（{章}_{页}.html）；下一章不取 */
+          const next = new RegExp(`href="(/novel/${job.zh}/${job.chapter}_\\d+\\.html)"[^>]*>\\s*下一页`).exec(got.html);
+          url = next ? 'https://www.linovelib.com' + next[1] : '';
+        }
+        if (pages.length) {
+          const result = await api('novel_web_zh_pages', { zh: job.zh, chapter: job.chapter, pages }).catch(() => null);
+          saved ||= Boolean(result?.saved);
+        }
+      }
+    } finally { invoke('linovelib_verify', { operation: 'close' }).catch(() => {}); }
+    return saved;
+  }
+
+  /* 插图：一张图在这次打开里只取一次，换成 blob 地址 */
+  const pictures = new Map();
+  function picture(url) {
+    if (!pictures.has(url)) {
+      /* 取不到（网络一时不通、回的不是图）不记住，下次打开这一话再取 */
+      const forget = () => { pictures.delete(url); return ''; };
+      pictures.set(url, api('novel_web_image', { url }).then(result => {
+        if (!result?.data || !/^image\//.test(result.mime || '')) return forget();
+        const bytes = Uint8Array.from(atob(result.data), char => char.charCodeAt(0));
+        return URL.createObjectURL(new Blob([bytes], { type: result.mime }));
+      }).catch(forget));
+    }
+    return pictures.get(url);
+  }
+  async function localPictures(result) {
+    const rows = result.align?.rows.filter(row => row.t === 'img' && /^https:\/\//.test(row.src || '')) || [];
+    await Promise.all(rows.map(async row => { row.local = await picture(row.src); }));
   }
 
   function savedPlace(index) {
@@ -635,7 +698,9 @@ export function mountWebNovel(host, { api, invoke, locale = 'zh', esc, toast, on
     result.align.rows.forEach((row, i) => {
       if (row.t === 'br') { parts.push('<div class="nw-br"></div>'); return; }
       if (row.t === 'img') {
-        const img = `<img src="${esc(row.src)}" loading="lazy" referrerpolicy="no-referrer" alt="">`;
+        /* 书源的图经服务端取来（带 Referer、有缓存），换成本地地址；取不到的图不显示 */
+        if (!row.local) return;
+        const img = `<img src="${esc(row.local)}" alt="" data-from="${row.side === 'zh' ? 'zh' : 'ja'}"${row.plate ? ' data-plate' : ''}>`;
         parts.push(`<div class="nw-img">${prefs.foldImages ? `<details><summary>${esc(w.foldImage)}</summary>${img}</details>` : img}</div>`);
         return;
       }
@@ -758,7 +823,11 @@ export function mountWebNovel(host, { api, invoke, locale = 'zh', esc, toast, on
     openWork,
     /* 来源只剩成为小说家吧：参数不用了，名字留着（发现页和以后的统一搜索都按这个调） */
     setSource() { results = null; leaveWork = null; ++request; ++workRequest; home(); },
-    destroy() { alive = false; ++request; ++workRequest; endObserver?.disconnect(); book?.destroy(); book = null; removeEventListener('keydown', onKey); lookupHost.capsule(false); },
+    destroy() {
+      alive = false; ++request; ++workRequest; endObserver?.disconnect(); book?.destroy(); book = null; removeEventListener('keydown', onKey); lookupHost.capsule(false);
+      for (const local of pictures.values()) local.then(url => url && URL.revokeObjectURL(url));
+      pictures.clear();
+    },
     _state: () => ({ view, work, reading, prefs, book: book?.state() }),
     _book: () => book,
   };

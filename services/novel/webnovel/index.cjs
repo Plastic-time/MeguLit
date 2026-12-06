@@ -175,10 +175,16 @@ async function chapter(root, request, options) {
   try { ja = await src.syosetu.chapter(request.id, request.chapter); } catch (error) { return { ...failure(error), side: 'ja' }; }
   const result = { ja, zh: null };
   if (request.zh && (request.zhChapter || Number.isInteger(request.zhIndex))) {
+    const browser = [];
     try {
       const toc = Number.isInteger(request.zhIndex) && !request.zhChapter ? (await src.linovelib.toc(request.zh)).chapters : [];
-      result.zh = await src.linovelib.chapter(request.zh, request.zhChapter || '', { chapters: toc, index: request.zhIndex });
+      result.zh = await zhChapter(root, src, request.zh, request.zhChapter || '', { chapters: toc, index: request.zhIndex });
+      needsBrowser(result.zh, request.zh, browser);
     } catch (error) { result.zhError = failure(error); }
+    if (result.zh) result.plates = await volumePlates(root, src, request.zh, result.zh.id, browser);
+    /* 纯 HTTP 拿不全的章（正文被截断、插图块没给）：交给阅读页用隐藏 WebView 取整章（desktop/src/linovelib_verify.rs 的 page），
+       取回来经 novel_web_zh_pages 存进按章缓存，下次直接读缓存 */
+    if (browser.length) result.browser = browser;
   }
   /* 日文段落的分词和注音走日报同一套（services/daily.cjs paragraphTokens），点读卡片也复用日报的 */
   const runtime = options?.runtime;
@@ -190,7 +196,92 @@ async function chapter(root, request, options) {
     } catch { /* 没有分词也能读 */ }
   }
   result.align = alignChapter(ja.blocks, result.zh?.blocks || []);
+  /* 这一卷的彩页（「插图」章）放在卷首第一话的最前面，像文库本开头的彩页 */
+  if (result.plates?.length) result.align.rows.unshift(...result.plates.map(src => ({ t: 'img', src, side: 'zh', plate: true })));
+  delete result.plates;
   return result;
+}
+
+/* 隐藏 WebView 取回的整章：按章存在 cache 里，30 天 */
+const BROWSER_TTL = 30 * 24 * 60 * 60e3;
+const browserFile = (root, book, cid) => path.join(root, 'cache', 'novel-web-browser', `linovelib-${book}-${cid}.json`);
+function browserChapter(root, book, cid) {
+  const id = linovelib.bookIdOf(book);
+  if (!id || !/^\d{1,9}$/.test(String(cid))) return null;
+  const saved = readJson(browserFile(root, id, cid), null);
+  if (!saved || !Array.isArray(saved.blocks) || Date.now() - saved.at > BROWSER_TTL) return null;
+  return { title: saved.title || '', blocks: saved.blocks, url: `https://www.linovelib.com/novel/${id}/${cid}.html`, route: 'browser',
+    complete: saved.complete !== false, imagesHidden: false, id: String(cid), browser: true };
+}
+/* 汉化的一章：有整章缓存就用缓存，没有走 HTTP */
+async function zhChapter(root, src, book, cid, options) {
+  return (cid && browserChapter(root, book, cid)) || src.linovelib.chapter(book, cid, options);
+}
+function needsBrowser(zh, book, list) {
+  if (zh.browser || (zh.complete && !zh.imagesHidden)) return;
+  list.push({ zh: linovelib.bookIdOf(book), chapter: zh.id, url: zh.url, viaProxy: zh.route === 'proxy' });
+}
+
+/* 隐藏 WebView 取回的各页 HTML：用同一个解析器解析，整章存进缓存。只收哔哩轻小说的章节页结构 */
+function savePages(root, request) {
+  const book = linovelib.bookIdOf(request.zh);
+  const cid = String(request.chapter || '');
+  const pages = Array.isArray(request.pages) ? request.pages.slice(0, 12).map(String) : [];
+  if (!book || !/^\d{1,9}$/.test(cid) || !pages.length || pages.some(html => html.length > 2e6)) throw Error('WEBNOVEL_BAD_ID');
+  let parsed;
+  try { parsed = pages.map(html => linovelib.parsePage(html, book, cid)); } catch { throw Error('WEBNOVEL_RESPONSE'); }
+  const blocks = parsed.flatMap(page => page.blocks);
+  if (!blocks.length) throw Error('WEBNOVEL_RESPONSE');
+  const complete = parsed.every(page => !page.truncated);
+  writeJson(browserFile(root, book, cid), { at: Date.now(), title: parsed[0].title, blocks, complete });
+  return { saved: true, complete, paragraphs: blocks.filter(block => block.t === 'p').length, images: blocks.filter(block => block.t === 'img').length };
+}
+
+/* 哔哩轻小说每卷开头常有一章「插图」，只有图。读到这一卷的第一话时把那几张图取来；读别的话、取不到都不影响正文 */
+async function volumePlates(root, src, book, chapterId, browser = []) {
+  try {
+    const { chapters } = await src.linovelib.toc(book);
+    const at = chapters.findIndex(chapter => chapter.id === chapterId);
+    if (at < 0) return [];
+    const extras = [];
+    let k = at - 1;
+    for (; k >= 0 && chapters[k].volume === chapters[at].volume && chapters[k].extra; k--) extras.unshift(chapters[k]);
+    if (!extras.length || (k >= 0 && chapters[k].volume === chapters[at].volume)) return [];
+    const plates = [];
+    for (const extra of extras) {
+      if (!extra.id) continue;
+      const page = await zhChapter(root, src, book, extra.id);
+      needsBrowser(page, book, browser);
+      for (const block of page.blocks) if (block.t === 'img') plates.push(block.src);
+    }
+    return plates;
+  } catch { return []; }
+}
+
+/* 插图图片：只取两个书源和它们的图床，带上书源页面作 Referer；落盘缓存（抓取层的缓存，90 天），同一张图不重复下载 */
+const IMAGE_HOSTS = /^https:\/\/(?:[a-z0-9-]+\.)*(?:linovelib\.com|readpai\.com|mitemin\.net|syosetu\.com)\//i;
+const IMAGE_SITE = { id: 'webnovel-image', routes: ['direct', 'proxy'], gap: 300 };
+const IMAGE_TTL = 90 * 24 * 60 * 60e3;
+function imageMime(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+  if (bytes.slice(0, 8).toString('hex') === '89504e470d0a1a0a') return 'image/png';
+  if (bytes.slice(0, 4).toString() === 'RIFF' && bytes.slice(8, 12).toString() === 'WEBP') return 'image/webp';
+  if (bytes.slice(0, 4).toString() === 'GIF8') return 'image/gif';
+  return '';
+}
+async function image(root, request, options) {
+  const url = String(request.url || '');
+  if (!IMAGE_HOSTS.test(url)) throw Error('URL_NOT_ALLOWED');
+  const { fetcher } = sources(root, options);
+  const referer = /(?:^|\.)(?:mitemin\.net|syosetu\.com)$/i.test(new URL(url).hostname) ? 'https://ncode.syosetu.com/' : 'https://www.linovelib.com/';
+  try {
+    const { body, cached } = await fetcher.get(url, {
+      site: IMAGE_SITE, ttl: IMAGE_TTL, encoding: 'base64', headers: { Referer: referer, Accept: 'image/avif,image/webp,image/*,*/*;q=0.8' },
+      /* 不是图片（错误页、验证页）就不算成功，也不进缓存 */
+      parse: data => { if (!imageMime(Buffer.from(data, 'base64'))) throw Error('WEBNOVEL_RESPONSE'); return data; },
+    });
+    return { mime: imageMime(Buffer.from(body, 'base64')), data: body, cached };
+  } catch (error) { return failure(error); }
 }
 
 /* 只打开两个书源的页面和浏览器搜索页 */
@@ -230,4 +321,4 @@ async function shelfEntry(root, request, options) {
     intro: listed.find(item => item.id === toc.id)?.intro || '', chapters: toc.chapters };
 }
 
-module.exports = { shelfEntry, config, work, pair, chapter, test, search, open, readSettings, sources, OPENABLE };
+module.exports = { shelfEntry, config, work, pair, chapter, image, savePages, test, search, open, readSettings, sources, OPENABLE, IMAGE_HOSTS };
