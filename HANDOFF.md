@@ -46,16 +46,10 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
-| Codex → 魚魚棟 · Claude | 修复 WebView2 浏览器数据目录的授权与权限诊断 | — | t3/webview-acl-repair | 12-06 | 等 CI #1949 |
 | 魚魚棟 · Claude | 计划任务 MeguLit-Elevated 按桌面用户 SID 注册，注册失败不再每次启动重锁安装目录（#1949 未处理项） | — | t3/elevation-task-sid | 12-07 | 等 CI #1953 |
 | 魚魚棟 · Claude | Alt+T 拖滑条时数值气泡浮到上一行（たいせつなきみのために、ぼくにできるいちばんのこと（为了重要的你，我能做到的最好的事）录屏） | — | t3/altt-slider-bubble | 12-07 | 等 CI #1954 |
-| 魚魚棟 · Claude | 阅读层固定框：译文按「译文换行宽度」在框内换行，「中文紧随日文」时「日文原文只占一行」生效（たいせつなきみのために、ぼくにできるいちばんのこと（为了重要的你，我能做到的最好的事）） | — | t3/reader-box-wrap-one-line | 12-06 | 等 CI #1950 |
-| Codex | 限制 GARbro 解包缓存容量并按最近使用时间回收 | — | t3/garbro-cache-pruning | 12-06 | 等 CI #1947 |
-| Codex | WebView2 158 初始化报忙，定位安装缓存建文件失败并恢复首页 | — | t3/webview-error-busy-root-cause | 12-06 | 等 CI #1946 |
 | 魚魚棟 · Claude | 开屏公告「当前版本不再提示」改成圆角毛玻璃开关行，去掉金色硬边框 | — | t3/notice-off-glass | 12-07 | PR #1952 |
 | 魚魚棟 · Claude | 设置页按「常规与外观」重排：特效、翻译、辞典、查词、语音、文字与注音、内嵌、沉浸、位置、游戏内面板；个人主页去掉空标题栏；账号区分昵称与登录 ID | — | t3/compact-settings-panels | 12-06 | 在做 |
-| Codex | 网文书本阅读的汉化正篇配对、逐句补译与配图 | — | t3/bilibili-translation-alignment | 12-06 | 等 CI #1941 |
-| Codex | 自定义图书源识别内置目录并校验保存地址 | — | t3/custom-book-source-support | 12-06 | 等 CI #1940 |
 | Codex | 排查并修复主窗口弹窗关闭按钮焦点环测试偶发失败 | — | t3/focus-ring-flake-fix | 12-06 | 暂停：四倍 CPU 降速仍有截图差异，草稿 #1935 |
 | 魚魚棟 · Claude | 阅读层：译文区闪黑色长方块（沉浸模式模糊译文糊成黑条）；只剩译文的回写误判归 #1929 | — | t3/reader-overlay-visibility-flicker | 12-06 | 等 CI #1933 |
 | 魚魚棟 · Claude | 网文插图：哔哩正文和「插图」章的图并进正文（卷首彩页）、小说家吧挿絵，novel_web_image 带 Referer 取图并缓存（隐藏 WebView 取整章） | — | t3/novel-web-illustrations | 12-06 | 等 CI #1927 |
