@@ -46,6 +46,12 @@ module.exports={
   /* #1143 HookBridge streams (RegExp sources on the stream name, e.g. '^YU-RIS2?$') never auto-selected as the dialogue stream; their
      text stays auxiliary (choice candidates) even before a dialogue stream is chosen. [] = the kernel: any stream may be taken */
   autoSelectSkip:[],
+  /* 2026-12-06 (#1872 WHITE ALBUM2（白色相簿2）, first run on a PC: the bridge selected the read-only Leaf stream and, in the same click,
+     its writable EmbedLeaf stream; the writable stream's history still ended with the sentence before and was sent as the line on
+     screen, so the reader stayed on 「あ…」 over 「とうとう、降ってきた。」) false = a stream's history is not sent as the line on screen
+     right after a live line of the same click (native/HookBridge.cs HistoryCurrent). null = the kernel: the history is sent whenever
+     the newly selected stream has not spoken yet */
+  historyAfterLive:null,
   /* 2026-11-27 (ファタモルガーナの館) HookBridge streams (RegExp sources on the stream name, e.g. '^Krkr2wcs$') that, once selected, are never
      left for another stream with more dialogue lines (a fresh session left Krkr2wcs in the prologue and the page hide never ran).
      [] = the kernel: the selected stream may be left */
@@ -192,6 +198,13 @@ module.exports={
      enabled (trial on), unconfirmedLines 2 (lines in a row without a hidden confirmation end the proof), clickMs 400 (texts of
      one click), skipAside true (scene labels and name plates pass without starting a trial) */
   engineTrial:{enabled:null,unconfirmedLines:null,clickMs:null,skipAside:null},
+  /* 2026-12-06 (WHITE ALBUM2（白色相簿2）, Leaf: the first line after binding showed the game's Japanese under MeguLit's own) a
+     game that asks Windows for any glyph gets one dialogue line passed back unchanged, to see whether the font layer can blank
+     it (native/HookBridge.cs GlyphAllOk). WA2 draws its text from its own font sheets (fnt.pak); the only GDI glyphs are the
+     window's menu bar, so the trial line can never be blanked and stays on screen. false = this game's text never goes through
+     Windows glyph calls: no trial, a writable stream is written back hidden from its first line. null = the kernel: one trial
+     line once GDI glyphs were seen */
+  glyphTrial:null,
   /* 2026-11-27 (アイキス3 sexy, NeXAS: the options are drawn in the dialogue font right after the line that names them and
      were blanked with it) the glyph hide stops hiding glyphs that come after the whole line was drawn and do not start it
      again (native/fontprobe/GlyphMatch.h AfterLineNew); false = the kernel: a character hidden in the line stays hidden until
