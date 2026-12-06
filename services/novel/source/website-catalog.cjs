@@ -31,10 +31,23 @@ function sameSite(raw, base) {
 function stateFor(key) {
   let state = operations.get(key);
   if (!state) {
-    state = { browser: null, opening: null, auth: '', items: new Map(), pages: new Map(), catalogue: new Map() };
+    state = { browser: null, opening: null, auth: '', cookies: [], items: new Map(), pages: new Map(), catalogue: new Map() };
     operations.set(key, state);
   }
   return state;
+}
+
+// Chromium's net::ERR_* text tells the user which part of the connection failed.
+const networkErrors = [
+  [/NAME_NOT_RESOLVED|NAME_RESOLUTION_FAILED|INTERNET_DISCONNECTED/, 'NOVEL_WEBSITE_DNS'],
+  [/PROXY|TUNNEL/, 'NOVEL_WEBSITE_PROXY'],
+  [/TIMED_OUT/, 'NOVEL_WEBSITE_TIMEOUT'],
+  [/CONNECTION_(?:REFUSED|RESET|CLOSED|ABORTED|FAILED)|EMPTY_RESPONSE|SSL_|CERT_/, 'NOVEL_WEBSITE_REFUSED']
+];
+
+async function openSite(browser, url) {
+  const result = await browser.navigate(url);
+  if (result?.errorText) throw Error(networkErrors.find(([pattern]) => pattern.test(result.errorText))?.[1] || 'BOOK_SITE_UNAVAILABLE');
 }
 
 async function ensureBrowser(state, options, visible = false) {
@@ -44,7 +57,9 @@ async function ensureBrowser(state, options, visible = false) {
     await state.browser?.close().catch(() => {});
     const browser = await startBrowser(options.binary, options.args, { visible });
     try {
-      await browser.navigate(options.url);
+      // Session-only cookies from a verification window the user has since closed.
+      if (state.cookies.length) await browser.restoreCookies(state.cookies);
+      await openSite(browser, options.url);
       for (let attempt = 0; attempt < 12; attempt++) {
         if (await browser.evaluate('location.href !== "about:blank" && document.readyState !== "loading"').catch(() => false)) break;
         await new Promise(resolve => setTimeout(resolve, 180));
@@ -315,6 +330,7 @@ async function beginAuth(state, options, reason, query) {
     try {
       while (state.auth === 'pending' && Date.now() < deadline && !browser.exited()) {
         await new Promise(resolve => setTimeout(resolve, 2300));
+        state.cookies = await browser.sessionCookies();
         const result = await discover(state, browser, options, query);
         if (!result.adapter) continue;
         if (reason === 'manual' && result.adapter !== 'api') continue;
@@ -345,6 +361,7 @@ async function handle(options, input) {
   if (operation === 'authenticate') return beginAuth(state, options, input.reason || 'manual', input);
   if (operation === 'logout') {
     state.auth = '';
+    state.cookies = [];
     const browser = await ensureBrowser(state, options);
     await browser.clear(new URL(options.url).origin);
     await closeBrowser(state);
