@@ -217,7 +217,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 漫画日文原版与汉化版逐页真实匹配（图像特征 + 单调对齐，允许插页/缺页/拆合跨页，置信度不足不硬配）；阅读器按钮和快捷键随时切换，默认按住显示汉化、可设点按切换，交叉淡入不跳动；匹配缓存本机 | — | t3/manga-jp-translation-page-match | 12-08 | 在做 |
 
 | 魚魚棟 · Claude | 书架网文阅读器右上工具栏面板过渡重做：从按钮方向展开、面板间交叉淡化+高度过渡、点读与翻译二级页左右推入推出且内容预渲染、可打断、无闪白黑屏（web/novel-web-book.*、web/reader/library-bootstrap.js、library-host.css、web/lookup-host.js） | — | t3/reader-panel-motion | 12-08 | 在做 |
-| 魚魚棟 · Claude | 书架网文「读取目录」「读取本话」太慢：目录/正文本地缓存先显示、分页并行、找中文版并行、预取前后话 | — | t3/novel-web-speed | 12-08 | 在做 |
+| 魚魚棟 · Claude | 书架网文「读取目录」「读取本话」太慢：目录/正文本地缓存先显示、分页并行、找中文版并行、预取前后话 | — | t3/novel-web-speed | 12-08 | 等 CI #2006 |
 | 魚魚棟 · Claude | 设置·游戏内面板的实时预览改成游戏里真实的 Alt+T 菜单、对话记录、点读窗口（阅读层模块原样渲染，不再画示意图） | — | t3/7f02f964 | 12-08 | 在做 |
 | 魚魚棟 · Claude | 书架网文书本视图翻页重做：跟手的纸张卷曲（折线跟指针、任意速度、松手按位置和速度翻完或回弹），点击/键盘/滚轮同一动画；页边热区去掉越界描边，悬停改页角掀起 | — | t3/novel-page-curl | 12-08 | 在做 |
 | 魚魚棟 · Claude | 书架网文阅读页（真实书本/瀑布流/普通文档）拖选不了只能点读：正文恢复可选（主界面 body 全局 user-select:none），拖选出选区后查短语、小幅拖动算单击、复制不带注音；日报同一条路径一并修（web/novel-web-book.css、web/daily.css、web/lookup-host.js 的 bindTextLookup） | — | t3/web-novel-drag-select | 12-08 | 等 CI #2004 |
