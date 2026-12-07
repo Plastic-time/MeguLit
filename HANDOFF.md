@@ -54,7 +54,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 标记下划线宽度（lookup.status_underline_width）调到 1 以下时粗细和 1 一样：阅读层和设置预览共用 web/reader/underline-style.js，不足一个设备像素时按比例淡化线色 | — | t3/underline-width-under-1 | 12-08 | 进行中 |
 | 魚魚棟 · Claude | 设置 → 主页背景预览改成真实首页（复用首页模板与样式，滑块实时作用），去掉预览中间的横向黑带；顺带盘点其他设置页的示意预览 | — | t3/home-bg-real-preview | 12-08 | 在做 |
 | 魚魚棟 · Claude | 个人主页打开太慢：资料卡等全量排行榜等远端请求才出来，改为本机资料先画、远端到了再补 | — | t3/profile-page-fast | 12-08 | 等 CI #1995 |
-| 魚魚棟 · Claude | 设置 → 复习页讲清复习是什么（Anki 复习 / 本地复习），去掉没生效的控件；全年龄例句、卡背过滤 R18 移到「界面与常规 → 内容过滤」 | — | t3/review-settings-explain | 12-08 | 在做 |
+| 魚魚棟 · Claude | 设置 → 复习页讲清复习是什么（Anki 复习 / 本地复习），去掉没生效的控件；全年龄例句、卡背过滤 R18 移到「界面与常规 → 内容过滤」 | — | t3/review-settings-explain | 12-08 | 等 CI #1997 |
 | 魚魚棟 · Claude | 翻译设置「参考前文」：上限改按字数截断（不同服务商 token 不一样），预估按翻译请求返回的 usage 实测比率显示，机翻显示字符数 | — | t3/context-chars-budget | 12-08 | 等 CI #1994 |
 | 魚魚棟 · Claude | yuzu 上 ときめきメモリアル4（心跳回忆4）隐藏原文无效：yuzu 引擎台词钩子改为可写回，在客户机 IL2CPP 字符串里原地换等长空白（只动 hook 写回，不碰游戏库条目） | — | t3/yuzu-hide-writeback | 12-08 | 在做 |
 | 魚魚棟 · Claude | yuzu 模拟器上的 NS 游戏按窗口标题/游戏缓存识别成独立游戏库条目，从库里用 yuzu -g 拉起，拿不到游戏文件时三语提示先开 yuzu（不碰 hook） | — | t3/yuzu-ns-library | 12-08 | 等 CI #1989 |
