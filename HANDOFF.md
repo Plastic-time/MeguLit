@@ -48,6 +48,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | yuzu 上 ときめきメモリアル4（心跳回忆4）隐藏原文无效：yuzu 引擎台词钩子改为可写回，在客户机 IL2CPP 字符串里原地换等长空白（只动 hook 写回，不碰游戏库条目） | — | t3/yuzu-hide-writeback | 12-08 | 在做 |
 | 魚魚棟 · Claude | yuzu 模拟器上的 NS 游戏按窗口标题/游戏缓存识别成独立游戏库条目，从库里用 yuzu -g 拉起，拿不到游戏文件时三语提示先开 yuzu（不碰 hook） | — | t3/yuzu-ns-library | 12-08 | 在做 |
 | 魚魚棟 · Claude | 素晴らしき日々 ～不連続存在～（素晴之日）片头图片独白（6.41 等）又没阅读层：画面检查限流后场景隐藏对话框时不再做 OCR 扫描，按游戏层键恢复 | — | t3/subahibi-intro-ocr | 12-07 | 等 CI #1965 |
 | 魚魚棟 · Claude | 计划任务 MeguLit-Elevated 按桌面用户 SID 注册，注册失败不再每次启动重锁安装目录（#1949 未处理项） | — | t3/elevation-task-sid | 12-07 | 等 CI #1953 |
