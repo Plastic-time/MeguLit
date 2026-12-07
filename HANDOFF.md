@@ -49,6 +49,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | KiriKiri / KAG 引擎完美内嵌：分版本读码表（docs/engine-kirikiri-embed.md），KAG3 processCh 路线一级证据与实机签收，KiriKiri Z TextRender（柚子社）名字/正文/选项/回想不露原文（native/krkrtext/script.inc，新行为走 draw.* 键、默认关、seed 打开） | — | t3/kirikiri-kag-engine-embed | 12-08 | 在做 |
 | 魚魚棟 · Claude | 书架小说阅读器「普通文档」加每屏页数（自动 / 单页 / 双页 / 三页 / 四页）和一次翻一屏 / 一页，「真实书本」加自动 / 单页 / 双页；竖排页序、缩放不丢位置 | — | feat/novel-pages-per-screen | 12-08 | 在做 |
 | 魚魚棟 · Claude | 小说阅读器「全屏」后 MeguLit 窗口消失、回来底部白条（窗口仍是最大化，客户区只到工作区）：全屏改走主线程上 Tao 的无边框全屏 | — | t3/8cfa6cd7 | 12-08 | 在做 |
 | 魚魚棟 · Claude | 小说无汉化时用用户配置的翻译 API 翻译（一本书一种来源，不混排机翻）；书本档案（人物/术语/文体/提示词）自动生成、可编辑，复用游戏档案存储 | — | t3/73354762 | 12-08 | 在做 |
