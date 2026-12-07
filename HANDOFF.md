@@ -56,7 +56,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | Artemis / CatSystem2 / AdvHD（WillPlus）完美内嵌：对话框的正文、名字、选项、回想只显示 MeguLit 文字，按引擎版本细分读码表（docs/engine-artemis-embed.md、engine-catsystem2-embed.md、engine-advhd-embed.md）；Artemis 在逐层排版调用上按层分名字 / 选项 / 回想写回（native/megulithook/Artemis.cpp），CatSystem2 泛化 CS2Draw，AdvHD 接缓存之前的输入点；接手协调 #1924 | — | t3/engine-embed-artemis-cs2-advhd | 12-08 | 在做 |
 | 魚魚棟 · Claude | 书架小说阅读器「普通文档」加每屏页数（自动 / 单页 / 双页 / 三页 / 四页）和一次翻一屏 / 一页，「真实书本」加自动 / 单页 / 双页；竖排页序、缩放不丢位置 | — | feat/novel-pages-per-screen | 12-08 | 在做 |
 | 魚魚棟 · Claude | 小说阅读器「全屏」后 MeguLit 窗口消失、回来底部白条（窗口仍是最大化，客户区只到工作区）：全屏改走主线程上 Tao 的无边框全屏 | — | t3/8cfa6cd7 | 12-08 | 等 CI #2002 |
-| 魚魚棟 · Claude | 小说无汉化时用用户配置的翻译 API 翻译（一本书一种来源，不混排机翻）；书本档案（人物/术语/文体/提示词）自动生成、可编辑，复用游戏档案存储 | — | t3/73354762 | 12-08 | 在做 |
+| 魚魚棟 · Claude | 小说无汉化时用用户配置的翻译 API 翻译（一本书一种来源，不混排机翻）；书本档案（人物/术语/文体/提示词）自动生成、可编辑，复用游戏档案存储 | — | t3/73354762 | 12-08 | 等 CI #2008 |
 | 魚魚棟 · Claude | 网文中日对照重做：哔哩轻小说页面里藏起来的重复段落不再混进正文，对照按句逐一对上（专名、数字、引号做锚点），版本增删收进句末标记，给出「这一话汉化能否完整对上」的判定；评测脚本和金标准 | — | t3/novel-align-perfect | 12-08 | 在做 |
 | 魚魚棟 · Claude | 背景横细线改为全局一个设置（主页背景里调，社区/历史等页一起生效），页面玻璃预设不再带条纹，老设置迁移 | — | design/global-glass-lines | 12-08 | 在做 |
 | 魚魚棟 · Claude | 标记下划线宽度（lookup.status_underline_width）调到 1 以下时粗细和 1 一样：阅读层和设置预览共用 web/reader/underline-style.js，不足一个设备像素时按比例淡化线色 | — | t3/underline-width-under-1 | 12-08 | 进行中 |
