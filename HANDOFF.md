@@ -49,6 +49,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 
 | 谁 | 做什么 | issue | 分支 | 开始 | 状态 |
 |---|---|---|---|---|---|
+| 魚魚棟 · Claude | 背景横细线改为全局一个设置（主页背景里调，社区/历史等页一起生效），页面玻璃预设不再带条纹，老设置迁移 | — | design/global-glass-lines | 12-08 | 在做 |
 | 魚魚棟 · Claude | 标记下划线宽度（lookup.status_underline_width）调到 1 以下时粗细和 1 一样：阅读层和设置预览共用 web/reader/underline-style.js，不足一个设备像素时按比例淡化线色 | — | t3/underline-width-under-1 | 12-08 | 进行中 |
 | 魚魚棟 · Claude | 设置 → 主页背景预览改成真实首页（复用首页模板与样式，滑块实时作用），去掉预览中间的横向黑带；顺带盘点其他设置页的示意预览 | — | t3/home-bg-real-preview | 12-08 | 在做 |
 | 魚魚棟 · Claude | 个人主页打开太慢：资料卡等全量排行榜等远端请求才出来，改为本机资料先画、远端到了再补 | — | t3/profile-page-fast | 12-08 | 在做 |
