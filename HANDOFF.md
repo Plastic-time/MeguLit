@@ -202,7 +202,7 @@ Z、魚魚棟的 Claude 会话、其他 agent）同时在修 MeguLit，为了不
 | 魚魚棟 · Claude | 弹窗统一成网盘那套圆角毛玻璃（教程、开屏公告、更新、首启、确认框、游戏内引导卡），主按钮统一成毛玻璃胶囊（红色折角只留启动游戏） | — | t3/shared-glass-dialogs | 12-06 | PR #1893 等 CI |
 | 魚魚棟 · Claude | CI 反复失败的用例分类并修根因（焦点环截图、Anki 迟到窗口、runner 关动画统一固定）；开 PR 前预检 tools/pre-pr-check.cjs | — | t3/ci-flaky-root-causes、t3/pre-pr-check | 12-07 | 等 CI #1975 #1976 |
 | 魚魚棟 · Claude | 设置去掉「Hook 模式」下拉（读取原文/内嵌/euphoria 0.474/关闭），只留内嵌；旧存的 read/off 一次性迁移为 embed | — | t3/hide-hook-mode-setting | 12-08 | 在做 |
-| 魚魚棟 · Claude | 设置·翻译：每个要密钥的引擎写清凭据叫什么、去哪申请（连接设置加说明和「获取密钥」按钮），「翻译怎么选？」教程跟随所选引擎，不再只写 DeepSeek | — | t3/translation-key-guides | 12-08 | 在做 |
+| 魚魚棟 · Claude | 设置·翻译：每个要密钥的引擎写清凭据叫什么、去哪申请（连接设置加说明和「获取密钥」按钮），「翻译怎么选？」教程跟随所选引擎，不再只写 DeepSeek | — | t3/translation-key-guides | 12-08 | 等 CI #1992 |
 
 | 魚魚棟 · Claude | 书架网文「读取目录」「读取本话」太慢：目录/正文本地缓存先显示、分页并行、找中文版并行、预取前后话 | — | t3/novel-web-speed | 12-08 | 在做 |
 | 魚魚棟 · Claude | 设置·游戏内面板的实时预览改成游戏里真实的 Alt+T 菜单、对话记录、点读窗口（阅读层模块原样渲染，不再画示意图） | — | t3/7f02f964 | 12-08 | 在做 |
